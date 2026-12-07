@@ -12,7 +12,8 @@ import SiteHeader from "./SiteHeader.js";
 
 const modes = [["all", "Discover"], ["movie", "Movies"], ["tv", "TV shows"]];
 
-export default function Search({ initialSections, q, initialScope, defaultScope, artwork, initialBrowseMode, initialBrowseOptions }) {
+export default function Search({ initialSections, q, initialScope, defaultScope, artwork, tmdbConfigured, focusSearch,
+  liveDiscover, autoPage, defaultBrowseMode, defaultSort, initialBrowseMode, initialBrowseOptions }) {
   const [query, setQuery] = useState(q);
   const [scope, setScope] = useState(initialScope);
   const [result, setResult] = useState({ items: [], unavailable: [] });
@@ -22,42 +23,43 @@ export default function Search({ initialSections, q, initialScope, defaultScope,
   const [airingAnime, setAiringAnime] = useState(null);
   const [browseMode, setBrowseMode] = useState(initialBrowseMode);
   const [browseSettings, setBrowseSettings] = useState(() => ({ [initialBrowseMode]: initialBrowseOptions }));
+  const [catalogDefaults] = useState(() => ({ ...browseDefaults, sort: defaultSort }));
   const searched = Boolean(query.trim());
   const browsing = scope === "screen" && browseMode !== "all";
-  const options = browseSettings[browseMode] || browseDefaults;
+  const options = browseSettings[browseMode] || catalogDefaults;
 
   useEffect(() => {
-    if (searched || scope !== "screen" || browsing || discovery) return;
+    if (!liveDiscover || searched || scope !== "screen" || browsing || discovery) return;
     const controller = new AbortController();
     loadDiscovery(controller.signal).then((data) => {
       if (!controller.signal.aborted) setDiscovery(data);
     }).catch(() => {});
     return () => controller.abort();
-  }, [searched, scope, browsing, discovery]);
+  }, [liveDiscover, searched, scope, browsing, discovery]);
 
   useEffect(() => {
-    if (searched || scope !== "anime" || airingAnime) return;
+    if (!liveDiscover || searched || scope !== "anime" || airingAnime) return;
     const controller = new AbortController();
     loadAiringAnime(controller.signal).then((items) => {
       if (!controller.signal.aborted) setAiringAnime(items);
     }).catch(() => {});
     return () => controller.abort();
-  }, [searched, scope, airingAnime]);
+  }, [liveDiscover, searched, scope, airingAnime]);
 
   useEffect(() => {
     const term = query.trim();
     const params = new URLSearchParams();
     if (term) params.set("q", term);
     if (scope !== defaultScope) params.set("scope", scope);
+    if (scope === "screen" && browseMode !== defaultBrowseMode) params.set("browse", browseMode);
     if (browsing) {
-      params.set("browse", browseMode);
       for (const [key, value] of Object.entries(options)) {
-        if (value !== browseDefaults[key]) params.set(key, value);
+        if (value !== catalogDefaults[key]) params.set(key, value);
       }
     }
     const path = params.size ? `/?${params}` : "/";
     if (location.pathname + location.search !== path) history.replaceState(history.state, "", path);
-  }, [query, scope, defaultScope, browsing, browseMode, options]);
+  }, [query, scope, defaultScope, browsing, browseMode, defaultBrowseMode, options, catalogDefaults]);
 
   useEffect(() => {
     const term = query.trim();
@@ -106,7 +108,7 @@ export default function Search({ initialSections, q, initialScope, defaultScope,
           placeholder={scope === "anime" ? "Search anime" : "Search movies and TV shows"}
           aria-label="Search titles"
           autoComplete="off"
-          autoFocus
+          autoFocus={focusSearch}
           spellCheck={false}
           maxLength={250}
           value={query}
@@ -117,6 +119,14 @@ export default function Search({ initialSections, q, initialScope, defaultScope,
           <option value="anime">Anime</option>
         </select>
       </form>
+
+      {!searched && !tmdbConfigured && <aside className="tmdb-setup" aria-labelledby="tmdb-setup-title">
+        <div>
+          <strong id="tmdb-setup-title">Add your own TMDB key</strong>
+          <p>The full Movies &amp; TV catalog and extra artwork use your own TMDB API key or read access token. Basic search and Discover are available now.</p>
+        </div>
+        <a className="settings-save" href="/settings#tmdb">Set up TMDB</a>
+      </aside>}
 
       {!searched && scope === "screen" && <nav className="discover-modes" aria-label="Browse by type">
         {modes.map(([value, label]) => (
@@ -137,7 +147,7 @@ export default function Search({ initialSections, q, initialScope, defaultScope,
           {!err && !busy && <ResultList items={result.items} artwork={artwork} />}
         </>
       ) : browsing
-        ? <BrowseCatalog key={browseMode} kind={browseMode} options={options} onChange={changeBrowseOptions} artwork={artwork} />
+        ? (tmdbConfigured && <BrowseCatalog key={browseMode} kind={browseMode} options={options} onChange={changeBrowseOptions} artwork={artwork} autoPage={autoPage} />)
         : <Discover sections={shelves} scope={scope} artwork={artwork} />}
     </div>
   );

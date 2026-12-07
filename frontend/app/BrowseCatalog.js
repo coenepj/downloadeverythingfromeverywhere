@@ -7,7 +7,7 @@ import {
 import { loadBrowse } from "../lib/tmdb-client.js";
 import ResultList from "./ResultList.js";
 
-function CatalogResults({ kind, options, artwork }) {
+function CatalogResults({ kind, options, artwork, autoPage }) {
   const [items, setItems] = useState([]);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -56,20 +56,20 @@ function CatalogResults({ kind, options, artwork }) {
 
   useEffect(() => {
     const button = moreButton.current;
-    if (loading || error || !hasMore || !button || typeof IntersectionObserver === "undefined") return;
+    if (!autoPage || loading || error || !hasMore || !button || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) loadNext();
     }, { rootMargin: "0px 0px 360px 0px" });
     observer.observe(button);
     return () => observer.disconnect();
-  }, [error, hasMore, loading, loadNext]);
+  }, [autoPage, error, hasMore, loading, loadNext]);
 
   return (
     <>
       <ResultList items={items} artwork={artwork} showKind={false} catalog />
       {error ? <div className="catalog-pagination">
         {error.status === 401 ? <p className="status" role="status">
-          Add or update your TMDB key in <a href="/desktop/settings">Settings</a> to browse the catalog.
+          Add or update your TMDB key in <a href="/settings#tmdb">Settings</a> to browse the catalog.
         </p> : <>
           <p className="status" role="status">The catalog could not be loaded.</p>
           <button type="button" onClick={loadNext}>Retry</button>
@@ -83,7 +83,7 @@ function CatalogResults({ kind, options, artwork }) {
   );
 }
 
-export default function BrowseCatalog({ kind, options, onChange, artwork }) {
+export default function BrowseCatalog({ kind, options, onChange, artwork, autoPage }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { sort, genre, year, language, rating } = options;
   const activeFilters = [genre, year, language, rating].filter(Boolean).length;
@@ -139,7 +139,7 @@ export default function BrowseCatalog({ kind, options, onChange, artwork }) {
           }}>Clear filters</button>
         </div>
       </form>}
-      <CatalogResults key={JSON.stringify(options)} kind={kind} options={options} artwork={artwork} />
+      <CatalogResults key={JSON.stringify(options)} kind={kind} options={options} artwork={artwork} autoPage={autoPage} />
     </main>
   );
 }

@@ -19,7 +19,9 @@ On Linux or ChromeOS, `dpkg --print-architecture` will tell you which installer 
 
 ## Settings and catalogs
 
-The gear icon opens settings for the theme, layout density, artwork, and default search category. Add a [TMDB API key or read access token](https://developer.themoviedb.org/docs/authentication-application) in Settings to enable full Movies and TV catalog browsing. Your settings and TMDB credential are stored locally.
+Each user supplies their own [TMDB API key or read access token](https://developer.themoviedb.org/docs/authentication-application) for the full Movies and TV catalog, trending titles, and additional artwork. Basic search, built-in Discover rows, and anime browsing are available before setup. Open **Set up TMDB** on the home screen to verify and save your credential on your device.
+
+Use the gear icon to set the theme, scale, layout density, artwork, reduced motion, startup category and tab, search focus, live Discover rows, catalog order and pagination, and starting playback volume. **Save changes** applies these preferences and keeps them for the next launch.
 
 ## Source and support
 

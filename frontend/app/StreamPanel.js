@@ -29,7 +29,15 @@ export default function StreamPanel({ candidates = [], finding = false, onRetry 
   const [playing, setPlaying] = useContext(Playback);
   const [ready, setReady] = useState(null);
   const video = useRef(null);
+  const volume = useRef(null);
   const player = useRef(null);
+  const setVideo = useCallback((element) => {
+    if (element) {
+      volume.current ??= Number(document.documentElement.dataset.playerVolume ?? "100") / 100;
+      element.volume = volume.current;
+    }
+    video.current = element;
+  }, []);
   const session = playing?.session;
   const automatic = playing?.automatic;
   const source = playing?.sources[playing.index];
@@ -91,7 +99,8 @@ export default function StreamPanel({ candidates = [], finding = false, onRetry 
 
   return (
     <section className="panel stream-player" aria-label="Video player" ref={player}>
-      {source && !playing.failure && <video ref={video} key={`${session}:${playing.attempt}`} src={source.url} controls autoPlay playsInline preload="auto" tabIndex={0} referrerPolicy="no-referrer"
+      {source && !playing.failure && <video ref={setVideo} key={`${session}:${playing.attempt}`} src={source.url} controls autoPlay playsInline preload="auto" tabIndex={0} referrerPolicy="no-referrer"
+        onVolumeChange={(event) => { volume.current = event.currentTarget.volume; }}
         onCanPlay={() => setReady(playing)}
         onError={(event) => {
           const element = event.currentTarget;

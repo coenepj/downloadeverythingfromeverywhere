@@ -1,7 +1,7 @@
 import { createServer, request } from "node:http";
 import { Readable } from "node:stream";
 import { discoverCatalog, loadCatalogMovie, loadCatalogTv, searchCatalog } from "./catalog.mjs";
-import { readTmdbToken, removeTmdbToken, savePreferences, saveTmdbToken } from "./preferences.mjs";
+import { normalizeTmdbToken, readTmdbToken, removeTmdbToken, resetPreferences, savePreferences, saveTmdbToken } from "./preferences.mjs";
 import { requestTmdb } from "./tmdb-request.mjs";
 import { browseOptions, browsePageLimit, tmdbBrowseParams } from "./browse.mjs";
 import { findStreams } from "./streams.mjs";
@@ -64,8 +64,22 @@ function proxy(req, res, targetPort, path, scrape = false) {
   req.pipe(upstream);
 }
 
-function settingsRedirect(res, notice) {
-  response(res, 303, "", undefined, { Location: notice ? `/settings?notice=${notice}` : "/settings" });
+function settingsRedirect(res, notice, section = "") {
+  const query = notice ? `?notice=${notice}` : "";
+  response(res, 303, "", undefined, { Location: `/settings${query}${section}` });
+}
+
+async function tmdbCredentialError(token) {
+  if (!token) return "invalid-token";
+  try {
+    const remote = await requestTmdb("/configuration", token);
+    await remote.body?.cancel();
+    if (remote.ok) return null;
+    if (remote.status === 401 || remote.status === 403) return "rejected-token";
+  } catch {
+    // A temporary connection failure leaves the saved credential intact.
+  }
+  return "tmdb-unavailable";
 }
 
 async function settings(req, res, preferences) {
@@ -94,16 +108,30 @@ async function settings(req, res, preferences) {
     }
   }
   const form = new URLSearchParams(body);
+  const action = form.get("action");
   if (preferences) {
+    if (action === "reset") {
+      await resetPreferences(settingsDir);
+      settingsRedirect(res, "reset-preferences");
+      return;
+    }
     settingsRedirect(res, await savePreferences(settingsDir, form) ? "preferences" : "invalid-preferences");
     return;
   }
-  if (form.get("action") === "remove") {
+  if (action === "remove") {
     await removeTmdbToken(settingsDir);
-    settingsRedirect(res, "removed-token");
+    settingsRedirect(res, "removed-token", "#tmdb");
     return;
   }
-  settingsRedirect(res, await saveTmdbToken(settingsDir, form.get("token")) ? "token" : "invalid-token");
+  if (action === "test") {
+    const { value } = await readTmdbToken(settingsDir);
+    settingsRedirect(res, await tmdbCredentialError(value) || "tested-token", "#tmdb");
+    return;
+  }
+  const token = normalizeTmdbToken(form.get("token"));
+  const error = await tmdbCredentialError(token);
+  if (!error) await saveTmdbToken(settingsDir, token);
+  settingsRedirect(res, error || "token", "#tmdb");
 }
 
 const titlePath = /^\/(?:movie|tv)\/[1-9]\d{0,9}$/;
@@ -140,7 +168,7 @@ async function tmdb(req, res, url) {
   }
   const { value: token } = await readTmdbToken(settingsDir);
   if (!token) {
-    response(res, 401, "Add your optional TMDB token in Settings to use TMDB metadata.");
+    response(res, 401, "Add your own TMDB API key or read access token in Settings to use the full catalog.");
     return;
   }
   const controller = new AbortController();

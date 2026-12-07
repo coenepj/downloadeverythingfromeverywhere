@@ -72,7 +72,8 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const prefs = await readPreferences();
   return (
-    <html lang="en" data-theme={prefs.theme} data-density={prefs.density} data-artwork={prefs.artwork}>
+    <html lang="en" data-theme={prefs.theme} data-density={prefs.density} data-artwork={prefs.artwork}
+      data-interface-scale={prefs.interfaceScale} data-motion={prefs.motion} data-player-volume={prefs.playerVolume}>
       <head>
         <link rel="dns-prefetch" href="https://image.tmdb.org" />
         <link rel="preconnect" href="https://image.tmdb.org" />

@@ -14,8 +14,8 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Download Everything From Everywhere")]
 [assembly: AssemblyProduct("Download Everything From Everywhere")]
-[assembly: AssemblyVersion("1.11.0.0")]
-[assembly: AssemblyFileVersion("1.11.0.0")]
+[assembly: AssemblyVersion("1.12.0.0")]
+[assembly: AssemblyFileVersion("1.12.0.0")]
 
 internal static class Launcher
 {
@@ -99,8 +99,10 @@ internal static class Launcher
             if (!homeHtml.Contains("/desktop/settings") || !homeHtml.Contains("Search category") ||
                 !homeHtml.Contains("Popular TV shows") || !homeHtml.Contains("App by CJ") || homeHtml.Contains("in queue") ||
                 !animeHtml.Contains("id=\"shelf-popular-anime\"") || animeHtml.Contains("id=\"shelf-popular-tv\"") ||
-                !moviesHtml.Contains("Movie catalog") || !televisionHtml.Contains("TV show catalog") ||
-                !settingsHtml.Contains("Appearance") || !settingsHtml.Contains("TMDB"))
+                !moviesHtml.Contains("aria-pressed=\"true\">Movies</button>") ||
+                !televisionHtml.Contains("aria-pressed=\"true\">TV shows</button>") ||
+                !settingsHtml.Contains("Appearance") || !settingsHtml.Contains("API Read Access Token") ||
+                !settingsHtml.Contains("Starting volume"))
                 throw new InvalidDataException("The Discover or settings page could not be verified.");
             File.WriteAllText(testReport, "Home OK\nSettings OK\n" +
                 "API " + Read(appUrl + "/desktop/scrape/health") + "\n");
