@@ -1,0 +1,17 @@
+node_modules/
+frontend/dist/
+frontend/.next/
+frontend/.vinext/
+.build/
+.runtime/
+.data/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+tmdb-token.txt
+preferences.json
+*.log
+*.exe
+*.deb

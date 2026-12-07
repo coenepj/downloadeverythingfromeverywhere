@@ -1,0 +1,718 @@
+[
+  {
+    "id": "popular-movies",
+    "title": "Popular movies",
+    "items": [
+      {
+        "id": "wiki-63790171",
+        "media_type": "movie",
+        "name": "Dune: Part Two",
+        "year": "2024",
+        "poster": null,
+        "overview": "2024 film by Denis Villeneuve"
+      },
+      {
+        "id": "wiki-66850554",
+        "media_type": "movie",
+        "name": "Oppenheimer",
+        "year": "2023",
+        "poster": null,
+        "overview": "2023 film by Christopher Nolan"
+      },
+      {
+        "id": "wiki-69091250",
+        "media_type": "movie",
+        "name": "Barbie",
+        "year": "2023",
+        "poster": null,
+        "overview": "2023 film by Greta Gerwig"
+      },
+      {
+        "id": "wiki-6009939",
+        "media_type": "movie",
+        "name": "Interstellar",
+        "year": "2014",
+        "poster": null,
+        "overview": "2014 film by Christopher Nolan"
+      },
+      {
+        "id": "wiki-51065133",
+        "media_type": "movie",
+        "name": "Top Gun: Maverick",
+        "year": "2022",
+        "poster": null,
+        "overview": "2022 action drama film by Joseph Kosinski"
+      },
+      {
+        "id": "wiki-23270459",
+        "media_type": "movie",
+        "name": "Inception",
+        "year": "2010",
+        "poster": null,
+        "overview": "2010 film by Christopher Nolan"
+      },
+      {
+        "id": "wiki-4276475",
+        "media_type": "movie",
+        "name": "The Dark Knight",
+        "year": "2008",
+        "poster": null,
+        "overview": "2008 film by Christopher Nolan"
+      },
+      {
+        "id": "wiki-48566181",
+        "media_type": "movie",
+        "name": "Wonder Woman",
+        "year": "2017",
+        "poster": null,
+        "overview": "Superhero film directed by Patty Jenkins"
+      },
+      {
+        "id": "wiki-3616797",
+        "media_type": "movie",
+        "name": "Gladiator",
+        "year": "2000",
+        "poster": null,
+        "overview": "Film by Ridley Scott"
+      },
+      {
+        "id": "wiki-56746570",
+        "media_type": "movie",
+        "name": "Parasite",
+        "year": "2019",
+        "poster": null,
+        "overview": "2019 South Korean film by Bong Joon Ho"
+      },
+      {
+        "id": "wiki-36426373",
+        "media_type": "movie",
+        "name": "Mad Max: Fury Road",
+        "year": "2015",
+        "poster": null,
+        "overview": "2015 film by George Miller"
+      },
+      {
+        "id": "wiki-173941",
+        "media_type": "movie",
+        "name": "The Lord of the Rings: The Fellowship of the Ring",
+        "year": "2001",
+        "poster": null,
+        "overview": "2001 film by Peter Jackson"
+      }
+    ]
+  },
+  {
+    "id": "popular-tv",
+    "title": "Popular TV shows",
+    "items": [
+      {
+        "id": "tvmaze-169",
+        "media_type": "tv",
+        "name": "Breaking Bad",
+        "year": "2008",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/501/1253519.jpg"
+      },
+      {
+        "id": "tvmaze-46562",
+        "media_type": "tv",
+        "name": "The Last of Us",
+        "year": "2023",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/563/1409008.jpg"
+      },
+      {
+        "id": "tvmaze-44933",
+        "media_type": "tv",
+        "name": "Severance",
+        "year": "2022",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/548/1371406.jpg"
+      },
+      {
+        "id": "tvmaze-82",
+        "media_type": "tv",
+        "name": "Game of Thrones",
+        "year": "2011",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/498/1245274.jpg"
+      },
+      {
+        "id": "tvmaze-54198",
+        "media_type": "tv",
+        "name": "The Bear",
+        "year": "2022",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/629/1574642.jpg"
+      },
+      {
+        "id": "tvmaze-23470",
+        "media_type": "tv",
+        "name": "Succession",
+        "year": "2018",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/453/1134275.jpg"
+      },
+      {
+        "id": "tvmaze-51394",
+        "media_type": "tv",
+        "name": "The White Lotus",
+        "year": "2021",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/557/1393876.jpg"
+      },
+      {
+        "id": "tvmaze-618",
+        "media_type": "tv",
+        "name": "Better Call Saul",
+        "year": "2015",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/501/1253515.jpg"
+      },
+      {
+        "id": "tvmaze-49041",
+        "media_type": "tv",
+        "name": "Fallout",
+        "year": "2024",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/599/1499142.jpg"
+      },
+      {
+        "id": "tvmaze-37336",
+        "media_type": "tv",
+        "name": "Shōgun",
+        "year": "2024",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/506/1265637.jpg"
+      },
+      {
+        "id": "tvmaze-30770",
+        "media_type": "tv",
+        "name": "Chernobyl",
+        "year": "2019",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/193/482599.jpg"
+      },
+      {
+        "id": "tvmaze-44778",
+        "media_type": "tv",
+        "name": "House of the Dragon",
+        "year": "2022",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/627/1568449.jpg"
+      }
+    ]
+  },
+  {
+    "id": "recent-movies",
+    "title": "Recent movies",
+    "items": [
+      {
+        "id": "wiki-75895455",
+        "media_type": "movie",
+        "name": "Sinners",
+        "year": "2025",
+        "poster": null,
+        "overview": "Horror film by Ryan Coogler"
+      },
+      {
+        "id": "wiki-69428680",
+        "media_type": "movie",
+        "name": "F1",
+        "year": "2025",
+        "poster": null,
+        "overview": "2025 film by Joseph Kosinski"
+      },
+      {
+        "id": "wiki-57255388",
+        "media_type": "movie",
+        "name": "Superman",
+        "year": "2025",
+        "poster": null,
+        "overview": "DC Studios film by James Gunn"
+      },
+      {
+        "id": "wiki-73258137",
+        "media_type": "movie",
+        "name": "One Battle After Another",
+        "year": "2025",
+        "poster": null,
+        "overview": "2025 film by Paul Thomas Anderson"
+      },
+      {
+        "id": "wiki-62125388",
+        "media_type": "movie",
+        "name": "Mission: Impossible – The Final Reckoning",
+        "year": "2025",
+        "poster": null,
+        "overview": "2025 American film by Christopher McQuarrie"
+      },
+      {
+        "id": "wiki-66525013",
+        "media_type": "movie",
+        "name": "Mickey 17",
+        "year": "2025",
+        "poster": null,
+        "overview": "2025 film by Bong Joon Ho"
+      },
+      {
+        "id": "wiki-60455274",
+        "media_type": "movie",
+        "name": "Wicked",
+        "year": "2024",
+        "poster": null,
+        "overview": "2024 film directed by Jon M. Chu"
+      },
+      {
+        "id": "wiki-70519613",
+        "media_type": "movie",
+        "name": "The Substance",
+        "year": "2024",
+        "poster": null,
+        "overview": "2024 film by Coralie Fargeat"
+      },
+      {
+        "id": "wiki-74933200",
+        "media_type": "movie",
+        "name": "The Wild Robot",
+        "year": "2024",
+        "poster": null,
+        "overview": "2024 film by Chris Sanders"
+      },
+      {
+        "id": "wiki-70756479",
+        "media_type": "movie",
+        "name": "Conclave",
+        "year": "2024",
+        "poster": null,
+        "overview": "2024 film by Edward Berger"
+      },
+      {
+        "id": "wiki-69840912",
+        "media_type": "movie",
+        "name": "Civil War",
+        "year": "2024",
+        "poster": null,
+        "overview": "2024 film by Alex Garland"
+      }
+    ]
+  },
+  {
+    "id": "crime-mystery",
+    "title": "Crime & mystery",
+    "items": [
+      {
+        "id": "wiki-58400663",
+        "media_type": "movie",
+        "name": "Knives Out",
+        "year": "2019",
+        "poster": null,
+        "overview": "2019 film by Rian Johnson"
+      },
+      {
+        "id": "wiki-43566",
+        "media_type": "movie",
+        "name": "Heat",
+        "year": "1995",
+        "poster": null,
+        "overview": "Crime drama film by Michael Mann"
+      },
+      {
+        "id": "wiki-1349086",
+        "media_type": "movie",
+        "name": "The Departed",
+        "year": "2006",
+        "poster": null,
+        "overview": "2006 film by Martin Scorsese"
+      },
+      {
+        "id": "wiki-38703518",
+        "media_type": "movie",
+        "name": "Prisoners",
+        "year": "2013",
+        "poster": null,
+        "overview": "2013 film by Denis Villeneuve"
+      },
+      {
+        "id": "wiki-206818",
+        "media_type": "movie",
+        "name": "Seven",
+        "year": "1995",
+        "poster": null,
+        "overview": "1995 film by David Fincher"
+      },
+      {
+        "id": "wiki-2654186",
+        "media_type": "movie",
+        "name": "Zodiac",
+        "year": "2007",
+        "poster": null,
+        "overview": "2007 film by David Fincher"
+      },
+      {
+        "id": "wiki-47200019",
+        "media_type": "movie",
+        "name": "The Batman",
+        "year": "2022",
+        "poster": null,
+        "overview": "2022 superhero film by Matt Reeves"
+      },
+      {
+        "id": "wiki-30006",
+        "media_type": "movie",
+        "name": "The Silence of the Lambs",
+        "year": "1991",
+        "poster": null,
+        "overview": "1991 horror film by Jonathan Demme"
+      },
+      {
+        "id": "tvmaze-5",
+        "media_type": "tv",
+        "name": "True Detective",
+        "year": "2014",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/490/1226764.jpg"
+      },
+      {
+        "id": "tvmaze-335",
+        "media_type": "tv",
+        "name": "Sherlock",
+        "year": "2010",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/171/428042.jpg"
+      },
+      {
+        "id": "tvmaze-10822",
+        "media_type": "tv",
+        "name": "MINDHUNTER",
+        "year": "2017",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/501/1253490.jpg"
+      },
+      {
+        "id": "tvmaze-32",
+        "media_type": "tv",
+        "name": "Fargo",
+        "year": "2014",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/487/1219631.jpg"
+      },
+      {
+        "id": "tvmaze-306",
+        "media_type": "tv",
+        "name": "Broadchurch",
+        "year": "2013",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/405/1014385.jpg"
+      },
+      {
+        "id": "tvmaze-45039",
+        "media_type": "tv",
+        "name": "Slow Horses",
+        "year": "2022",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/641/1604425.jpg"
+      }
+    ]
+  },
+  {
+    "id": "sci-fi-fantasy",
+    "title": "Sci-fi & fantasy",
+    "items": [
+      {
+        "id": "wiki-30007",
+        "media_type": "movie",
+        "name": "The Matrix",
+        "year": "1999",
+        "poster": null,
+        "overview": "1999 film by the Wachowskis"
+      },
+      {
+        "id": "wiki-43991244",
+        "media_type": "movie",
+        "name": "Arrival",
+        "year": "2016",
+        "poster": null,
+        "overview": "2016 American science fiction drama film"
+      },
+      {
+        "id": "wiki-39830741",
+        "media_type": "movie",
+        "name": "Blade Runner 2049",
+        "year": "2017",
+        "poster": null,
+        "overview": "2017 film by Denis Villeneuve"
+      },
+      {
+        "id": "wiki-58342225",
+        "media_type": "movie",
+        "name": "Everything Everywhere All at Once",
+        "year": "2022",
+        "poster": null,
+        "overview": "2022 film by Daniel Kwan and Daniel Scheinert"
+      },
+      {
+        "id": "wiki-44236932",
+        "media_type": "movie",
+        "name": "Ex Machina",
+        "year": "2014",
+        "poster": null,
+        "overview": "2014 film by Alex Garland"
+      },
+      {
+        "id": "wiki-43683268",
+        "media_type": "movie",
+        "name": "The Martian",
+        "year": "2015",
+        "poster": null,
+        "overview": "2015 film by Ridley Scott"
+      },
+      {
+        "id": "wiki-42993",
+        "media_type": "movie",
+        "name": "Back to the Future",
+        "year": "1985",
+        "poster": null,
+        "overview": "1985 film by Robert Zemeckis"
+      },
+      {
+        "id": "wiki-68485",
+        "media_type": "movie",
+        "name": "Jurassic Park",
+        "year": "1993",
+        "poster": null,
+        "overview": "1993 film by Steven Spielberg"
+      },
+      {
+        "id": "wiki-23487440",
+        "media_type": "movie",
+        "name": "Alien",
+        "year": "1979",
+        "poster": null,
+        "overview": "1979 film by Ridley Scott"
+      },
+      {
+        "id": "tvmaze-2993",
+        "media_type": "tv",
+        "name": "Stranger Things",
+        "year": "2016",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/595/1489169.jpg"
+      },
+      {
+        "id": "tvmaze-17861",
+        "media_type": "tv",
+        "name": "Dark",
+        "year": "2017",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/504/1262352.jpg"
+      },
+      {
+        "id": "tvmaze-1825",
+        "media_type": "tv",
+        "name": "The Expanse",
+        "year": "2015",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/445/1114081.jpg"
+      },
+      {
+        "id": "tvmaze-305",
+        "media_type": "tv",
+        "name": "Black Mirror",
+        "year": "2011",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/564/1411764.jpg"
+      },
+      {
+        "id": "tvmaze-52341",
+        "media_type": "tv",
+        "name": "Andor",
+        "year": "2022",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/564/1411766.jpg"
+      },
+      {
+        "id": "tvmaze-38052",
+        "media_type": "tv",
+        "name": "Silo",
+        "year": "2023",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/631/1577677.jpg"
+      }
+    ]
+  },
+  {
+    "id": "comedy-drama",
+    "title": "Comedy & drama",
+    "items": [
+      {
+        "id": "wiki-38041226",
+        "media_type": "movie",
+        "name": "The Grand Budapest Hotel",
+        "year": "2014",
+        "poster": null,
+        "overview": "2014 film by Wes Anderson"
+      },
+      {
+        "id": "wiki-232711",
+        "media_type": "movie",
+        "name": "The Truman Show",
+        "year": "1998",
+        "poster": null,
+        "overview": "1998 film by Peter Weir"
+      },
+      {
+        "id": "wiki-70173604",
+        "media_type": "movie",
+        "name": "The Holdovers",
+        "year": "2023",
+        "poster": null,
+        "overview": "2023 film by Alexander Payne"
+      },
+      {
+        "id": "wiki-7047921",
+        "media_type": "movie",
+        "name": "Little Miss Sunshine",
+        "year": "2006",
+        "poster": null,
+        "overview": "2006 American dark tragicomedy road film"
+      },
+      {
+        "id": "wiki-49200910",
+        "media_type": "movie",
+        "name": "Hunt for the Wilderpeople",
+        "year": "2016",
+        "poster": null,
+        "overview": "2016 film by Taika Waititi"
+      },
+      {
+        "id": "wiki-41684727",
+        "media_type": "movie",
+        "name": "Whiplash",
+        "year": "2014",
+        "poster": null,
+        "overview": "2014 film by Damien Chazelle"
+      },
+      {
+        "id": "wiki-30625",
+        "media_type": "movie",
+        "name": "The Shawshank Redemption",
+        "year": "1994",
+        "poster": null,
+        "overview": "1994 film by Frank Darabont"
+      },
+      {
+        "id": "wiki-24319139",
+        "media_type": "movie",
+        "name": "The Social Network",
+        "year": "2010",
+        "poster": null,
+        "overview": "2010 film by David Fincher"
+      },
+      {
+        "id": "tvmaze-44458",
+        "media_type": "tv",
+        "name": "Ted Lasso",
+        "year": "2020",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/634/1585930.jpg"
+      },
+      {
+        "id": "tvmaze-16149",
+        "media_type": "tv",
+        "name": "Fleabag",
+        "year": "2016",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/192/482341.jpg"
+      },
+      {
+        "id": "tvmaze-526",
+        "media_type": "tv",
+        "name": "The Office",
+        "year": "2005",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/481/1204342.jpg"
+      },
+      {
+        "id": "tvmaze-174",
+        "media_type": "tv",
+        "name": "Parks and Recreation",
+        "year": "2009",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/481/1204341.jpg"
+      },
+      {
+        "id": "tvmaze-48830",
+        "media_type": "tv",
+        "name": "Only Murders in the Building",
+        "year": "2021",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/652/1630933.jpg"
+      },
+      {
+        "id": "tvmaze-54914",
+        "media_type": "tv",
+        "name": "Hacks",
+        "year": "2021",
+        "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/621/1552621.jpg"
+      }
+    ]
+  },
+  {
+    "id": "family",
+    "title": "Family favourites",
+    "items": [
+      {
+        "id": "wiki-47069739",
+        "media_type": "movie",
+        "name": "Spider-Man: Into the Spider-Verse",
+        "year": "2018",
+        "poster": null,
+        "overview": "2018 animated superhero film"
+      },
+      {
+        "id": "wiki-52019421",
+        "media_type": "movie",
+        "name": "Paddington 2",
+        "year": "2017",
+        "poster": null,
+        "overview": "2017 film by Paul King"
+      },
+      {
+        "id": "wiki-14941280",
+        "media_type": "movie",
+        "name": "Ratatouille",
+        "year": "2007",
+        "poster": null,
+        "overview": "2007 film by Brad Bird"
+      },
+      {
+        "id": "wiki-565879",
+        "media_type": "movie",
+        "name": "The Incredibles",
+        "year": "2004",
+        "poster": null,
+        "overview": "2004 film by Brad Bird"
+      },
+      {
+        "id": "wiki-37864037",
+        "media_type": "movie",
+        "name": "The Lego Movie",
+        "year": "2014",
+        "poster": null,
+        "overview": "2014 film by Phil Lord and Christopher Miller"
+      },
+      {
+        "id": "wiki-842825",
+        "media_type": "movie",
+        "name": "The Iron Giant",
+        "year": "1999",
+        "poster": null,
+        "overview": "1999 animated film by Brad Bird"
+      },
+      {
+        "id": "wiki-18394730",
+        "media_type": "movie",
+        "name": "How to Train Your Dragon",
+        "year": "2010",
+        "poster": null,
+        "overview": "2010 DreamWorks Animation film"
+      },
+      {
+        "id": "wiki-57527626",
+        "media_type": "movie",
+        "name": "The Mitchells vs. the Machines",
+        "year": "2021",
+        "poster": null,
+        "overview": "2021 animated film by Mike Rianda"
+      },
+      {
+        "id": "wiki-61807976",
+        "media_type": "movie",
+        "name": "Puss in Boots: The Last Wish",
+        "year": "2022",
+        "poster": null,
+        "overview": "2022 DreamWorks Animation film"
+      },
+      {
+        "id": "wiki-71720228",
+        "media_type": "movie",
+        "name": "Inside Out 2",
+        "year": "2024",
+        "poster": null,
+        "overview": "2024 film by Kelsey Mann"
+      }
+    ]
+  }
+]

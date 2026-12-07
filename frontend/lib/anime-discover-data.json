@@ -1,0 +1,258 @@
+[
+  {
+    "id": "popular-anime",
+    "title": "Popular anime",
+    "items": [
+      {
+        "id": 16498,
+        "media_type": "anime",
+        "name": "Attack on Titan",
+        "year": "2013",
+        "poster": "https://cdn.myanimelist.net/images/anime/10/47347.jpg"
+      },
+      {
+        "id": 1535,
+        "media_type": "anime",
+        "name": "Death Note",
+        "year": "2006",
+        "poster": "https://cdn.myanimelist.net/images/anime/1079/138100.jpg"
+      },
+      {
+        "id": 5114,
+        "media_type": "anime",
+        "name": "Fullmetal Alchemist: Brotherhood",
+        "year": "2009",
+        "poster": "https://cdn.myanimelist.net/images/anime/1208/94745.jpg"
+      },
+      {
+        "id": 30276,
+        "media_type": "anime",
+        "name": "One-Punch Man",
+        "year": "2015",
+        "poster": "https://cdn.myanimelist.net/images/anime/12/76049.jpg"
+      },
+      {
+        "id": 38000,
+        "media_type": "anime",
+        "name": "Demon Slayer: Kimetsu no Yaiba",
+        "year": "2019",
+        "poster": "https://cdn.myanimelist.net/images/anime/1286/99889.jpg"
+      },
+      {
+        "id": 31964,
+        "media_type": "anime",
+        "name": "My Hero Academia",
+        "year": "2016",
+        "poster": "https://cdn.myanimelist.net/images/anime/10/78745.jpg"
+      },
+      {
+        "id": 11757,
+        "media_type": "anime",
+        "name": "Sword Art Online",
+        "year": "2012",
+        "poster": "https://cdn.myanimelist.net/images/anime/11/39717.jpg"
+      },
+      {
+        "id": 11061,
+        "media_type": "anime",
+        "name": "Hunter x Hunter",
+        "year": "2011",
+        "poster": "https://cdn.myanimelist.net/images/anime/1337/99013.jpg"
+      },
+      {
+        "id": 20,
+        "media_type": "anime",
+        "name": "Naruto",
+        "year": "2002",
+        "poster": "https://cdn.myanimelist.net/images/anime/1141/142503.jpg"
+      },
+      {
+        "id": 40748,
+        "media_type": "anime",
+        "name": "Jujutsu Kaisen",
+        "year": "2020",
+        "poster": "https://cdn.myanimelist.net/images/anime/1171/109222.jpg"
+      },
+      {
+        "id": 22319,
+        "media_type": "anime",
+        "name": "Tokyo Ghoul",
+        "year": "2014",
+        "poster": "https://cdn.myanimelist.net/images/anime/1498/134443.jpg"
+      },
+      {
+        "id": 25777,
+        "media_type": "anime",
+        "name": "Attack on Titan Season 2",
+        "year": "2017",
+        "poster": "https://cdn.myanimelist.net/images/anime/4/84177.jpg"
+      }
+    ]
+  },
+  {
+    "id": "anime-films",
+    "title": "Anime films",
+    "items": [
+      {
+        "id": 32281,
+        "media_type": "anime",
+        "name": "Your Name.",
+        "year": "2016",
+        "poster": "https://cdn.myanimelist.net/images/anime/5/87048.jpg"
+      },
+      {
+        "id": 28851,
+        "media_type": "anime",
+        "name": "A Silent Voice",
+        "year": "2016",
+        "poster": "https://cdn.myanimelist.net/images/anime/1122/96435.jpg"
+      },
+      {
+        "id": 199,
+        "media_type": "anime",
+        "name": "Spirited Away",
+        "year": "2001",
+        "poster": "https://cdn.myanimelist.net/images/anime/6/79597.jpg"
+      },
+      {
+        "id": 40456,
+        "media_type": "anime",
+        "name": "Demon Slayer: Kimetsu no Yaiba - The Movie: Mugen Train",
+        "year": "2020",
+        "poster": "https://cdn.myanimelist.net/images/anime/1704/106947.jpg"
+      },
+      {
+        "id": 431,
+        "media_type": "anime",
+        "name": "Howl's Moving Castle",
+        "year": "2004",
+        "poster": "https://cdn.myanimelist.net/images/anime/1470/138723.jpg"
+      },
+      {
+        "id": 164,
+        "media_type": "anime",
+        "name": "Princess Mononoke",
+        "year": "1997",
+        "poster": "https://cdn.myanimelist.net/images/anime/1355/147277.jpg"
+      },
+      {
+        "id": 48561,
+        "media_type": "anime",
+        "name": "Jujutsu Kaisen 0",
+        "year": "2021",
+        "poster": "https://cdn.myanimelist.net/images/anime/1121/119044.jpg"
+      },
+      {
+        "id": 523,
+        "media_type": "anime",
+        "name": "My Neighbor Totoro",
+        "year": "1988",
+        "poster": "https://cdn.myanimelist.net/images/anime/1110/147278.jpg"
+      },
+      {
+        "id": 38826,
+        "media_type": "anime",
+        "name": "Weathering with You",
+        "year": "2019",
+        "poster": "https://cdn.myanimelist.net/images/anime/1880/101146.jpg"
+      },
+      {
+        "id": 36098,
+        "media_type": "anime",
+        "name": "I Want To Eat Your Pancreas",
+        "year": "2018",
+        "poster": "https://cdn.myanimelist.net/images/anime/1768/93291.jpg"
+      },
+      {
+        "id": 1689,
+        "media_type": "anime",
+        "name": "5 Centimeters per Second",
+        "year": "2007",
+        "poster": "https://cdn.myanimelist.net/images/anime/1410/112994.jpg"
+      },
+      {
+        "id": 33674,
+        "media_type": "anime",
+        "name": "No Game, No Life: Zero",
+        "year": "2017",
+        "poster": "https://cdn.myanimelist.net/images/anime/1085/90759.jpg"
+      }
+    ]
+  },
+  {
+    "id": "anime-classics",
+    "title": "Anime classics",
+    "items": [
+      {
+        "id": 4224,
+        "media_type": "anime",
+        "name": "Toradora!",
+        "year": "2008",
+        "poster": "https://cdn.myanimelist.net/images/anime/13/22128.jpg"
+      },
+      {
+        "id": 1,
+        "media_type": "anime",
+        "name": "Cowboy Bebop",
+        "year": "1998",
+        "poster": "https://cdn.myanimelist.net/images/anime/4/19644.jpg"
+      },
+      {
+        "id": 30,
+        "media_type": "anime",
+        "name": "Neon Genesis Evangelion",
+        "year": "1995",
+        "poster": "https://cdn.myanimelist.net/images/anime/1314/108941.jpg"
+      },
+      {
+        "id": 2904,
+        "media_type": "anime",
+        "name": "Code Geass: Lelouch of the Rebellion R2",
+        "year": "2008",
+        "poster": "https://cdn.myanimelist.net/images/anime/1088/135089.jpg"
+      },
+      {
+        "id": 2001,
+        "media_type": "anime",
+        "name": "Gurren Lagann",
+        "year": "2007",
+        "poster": "https://cdn.myanimelist.net/images/anime/4/5123.jpg"
+      },
+      {
+        "id": 3588,
+        "media_type": "anime",
+        "name": "Soul Eater",
+        "year": "2008",
+        "poster": "https://cdn.myanimelist.net/images/anime/1071/149486.jpg"
+      },
+      {
+        "id": 121,
+        "media_type": "anime",
+        "name": "Fullmetal Alchemist",
+        "year": "2003",
+        "poster": "https://cdn.myanimelist.net/images/anime/10/75815.jpg"
+      },
+      {
+        "id": 2167,
+        "media_type": "anime",
+        "name": "Clannad",
+        "year": "2007",
+        "poster": "https://cdn.myanimelist.net/images/anime/1804/95033.jpg"
+      },
+      {
+        "id": 205,
+        "media_type": "anime",
+        "name": "Samurai Champloo",
+        "year": "2004",
+        "poster": "https://cdn.myanimelist.net/images/anime/1370/135212.jpg"
+      },
+      {
+        "id": 813,
+        "media_type": "anime",
+        "name": "Dragon Ball Z",
+        "year": "1989",
+        "poster": "https://cdn.myanimelist.net/images/anime/1277/142022.jpg"
+      }
+    ]
+  }
+]

@@ -1,0 +1,3 @@
+#!/bin/sh
+app=/opt/downloadeverythingfromeverywhere
+exec "$app/node/bin/node" "$app/launcher.mjs" "$@"

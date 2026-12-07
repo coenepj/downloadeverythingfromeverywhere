@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Download Everything From Everywhere
+Comment=Browse movies, TV shows and anime
+Exec=/usr/bin/download-everything-from-everywhere
+Icon=downloadeverythingfromeverywhere
+Terminal=false
+Categories=AudioVideo;
+Actions=Stop;
+
+[Desktop Action Stop]
+Name=Stop local services
+Exec=/usr/bin/download-everything-from-everywhere --stop

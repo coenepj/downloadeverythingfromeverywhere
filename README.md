@@ -1,0 +1,32 @@
+# Download Everything From Everywhere
+
+Download Everything From Everywhere is a desktop app for browsing movies, TV shows, and anime. Discover features hand-picked and live catalog rows. The Movies and TV shows tabs add continuous browsing with sorting and filters for year, genre, language, and rating.
+
+Movie pages have a **Stream** button that starts the built-in player and picks from the available compatible sources. **Find downloads** lists the results the app finds for a title. Direct file links download from inside the app. Series pages have season and episode controls, with **Play in app** on compatible sources. Source availability varies by title and provider.
+
+## Download
+
+[Get the latest release](https://github.com/coenepj/downloadeverythingfromeverywhere/releases/latest) or [browse the archived Windows versions](https://github.com/coenepj/downloadeverythingfromeverywhere/releases/tag/windows-archive). Each release includes SHA-256 checksums for its installers.
+
+| Platform | Filename ending | How to open |
+| --- | --- | --- |
+| Windows 10 or 11, x64 | `windows-x64.exe` | Open the EXE. The window uses the Microsoft Edge WebView2 Runtime. |
+| Debian Linux, Intel or AMD | `amd64.deb` | Install the package and open the app from the application menu. |
+| Debian Linux, ARM64 | `arm64.deb` | Install the package and open the app from the application menu. |
+| ChromeOS | Matching Linux `.deb` | Enable the Linux development environment and open the downloaded `.deb` in Files to install it. The app opens in Chrome. |
+
+On Linux or ChromeOS, `dpkg --print-architecture` will tell you which installer to pick. See [ChromeOS Linux setup](https://chromeos.dev/en/linux/setup) and [WebView2 supported versions](https://learn.microsoft.com/microsoft-edge/webview2/).
+
+## Settings and catalogs
+
+The gear icon opens settings for the theme, layout density, artwork, and default search category. Add a [TMDB API key or read access token](https://developer.themoviedb.org/docs/authentication-application) in Settings to enable full Movies and TV catalog browsing. Your settings and TMDB credential are stored locally.
+
+## Source and support
+
+The frontend uses Vinext and React. A local Node.js gateway connects it to the FastAPI backend. The Windows package uses WebView2, and Linux packages open the user's default browser.
+
+- [Build and run from source](docs/build.md)
+- [MIT License](LICENSE)
+- [Report an issue](https://github.com/coenepj/downloadeverythingfromeverywhere/issues)
+
+App by CJ. Original Download Everything From Everywhere contributors are credited in the license.
