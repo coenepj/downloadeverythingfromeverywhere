@@ -1,6 +1,6 @@
 # Download Everything From Everywhere
 
-CJ adapted the original Download Everything From Everywhere website into a desktop app for browsing movies, TV shows, and anime. Discover features hand-picked and live catalog rows. The Movies and TV shows tabs add continuous browsing with sorting and filters for year, genre, language, and rating.
+I have adapted the original Download Everything From Everywhere website into a desktop app for browsing movies, TV shows, and anime. Discover features hand-picked and live catalog rows. The Movies and TV shows tabs add continuous browsing with sorting and filters for year, genre, language, and rating.
 
 Movie pages have a **Stream** button that starts the built-in player and picks from the available compatible sources. **Find downloads** lists the results the app finds for a title. Direct file links download from inside the app. Series pages have season and episode controls, with **Play in app** on compatible sources. Source availability varies by title and provider.
 
