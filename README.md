@@ -1,6 +1,6 @@
 # Download Everything From Everywhere
 
-Download Everything From Everywhere is a desktop app for browsing movies, TV shows, and anime. Discover features hand-picked and live catalog rows. The Movies and TV shows tabs add continuous browsing with sorting and filters for year, genre, language, and rating.
+CJ adapted the original Download Everything From Everywhere website into a desktop app for browsing movies, TV shows, and anime. Discover features hand-picked and live catalog rows. The Movies and TV shows tabs add continuous browsing with sorting and filters for year, genre, language, and rating.
 
 Movie pages have a **Stream** button that starts the built-in player and picks from the available compatible sources. **Find downloads** lists the results the app finds for a title. Direct file links download from inside the app. Series pages have season and episode controls, with **Play in app** on compatible sources. Source availability varies by title and provider.
 
@@ -29,4 +29,6 @@ The frontend uses Vinext and React. A local Node.js gateway connects it to the F
 - [MIT License](LICENSE)
 - [Report an issue](https://github.com/coenepj/downloadeverythingfromeverywhere/issues)
 
-App by CJ. Original Download Everything From Everywhere contributors are credited in the license.
+## Credits
+
+Desktop adaptation by CJ. The original website creators are unconfirmed. The [MIT License](LICENSE) preserves the copyright notice from the original website’s source release.
