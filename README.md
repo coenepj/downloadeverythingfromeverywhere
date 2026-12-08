@@ -8,6 +8,8 @@ Movie pages have a **Stream** button that starts the built-in player and picks f
 
 [Get the latest release](https://github.com/coenepj/downloadeverythingfromeverywhere/releases/latest) or [browse the archived Windows versions](https://github.com/coenepj/downloadeverythingfromeverywhere/releases/tag/windows-archive). Each release includes SHA-256 checksums for its installers.
 
+[Download the single-file browser edition](https://github.com/coenepj/downloadeverythingfromeverywhere/releases/download/browser-html/Download-Everything-From-Everywhere.html) and open it in Chrome or Edge. The HTML includes Discover, title search, optional TMDB catalogs, and playback for open films, direct HTTPS video links, and local video files. The desktop build supplies the provider search and download features.
+
 | Platform | Filename ending | How to open |
 | --- | --- | --- |
 | Windows 10 or 11, x64 | `windows-x64.exe` | Open the EXE. The window uses the Microsoft Edge WebView2 Runtime. |

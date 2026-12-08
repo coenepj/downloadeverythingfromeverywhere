@@ -1,0 +1,34 @@
+[hidden] { display: none !important; }
+.app-links { gap: 8px; }
+.app-links > button:first-child { font-size: 12px; }
+#wrap form.search { flex-wrap: wrap; }
+#wrap .search input { flex: 1 1 12rem; min-width: 8rem; max-width: 360px; }
+.result-card { width: 100%; padding: 0; text-align: left; }
+button.result-card:hover { border-color: var(--muted); background: var(--hover-surface); }
+button.result-card:hover .name { text-decoration: underline; }
+.browser-catalog-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.browser-catalog-tools label { display: grid; gap: 4px; font-size: 12px; }
+.browser-catalog-tools :is(select, input) { max-width: 14rem; }
+dialog {
+  width: min(640px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  padding: 14px;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  overflow: auto;
+}
+dialog::backdrop { background: #0009; }
+.dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.dialog-heading h2, .settings-section h3 { margin: 0; font-size: 14px; }
+.token-label { display: block; margin: 10px 0 4px; font-size: 12px; }
+#token { width: min(100%, 340px); }
+#remove-token { margin-top: 6px; }
+#video-form label, .file-row { font-size: 12px; }
+.video-url-row, .file-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.video-url-row input { min-width: 10rem; flex: 1; }
+.file-row { margin-top: 10px; }
+.file-row input { max-width: 100%; }
+#video { display: block; width: 100%; max-height: 58vh; margin-top: 12px; background: #070707; }
+.detail-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.detail-actions a { font-size: 12px; }

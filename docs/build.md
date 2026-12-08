@@ -24,6 +24,16 @@ node scripts/run-local.mjs
 
 Press Ctrl+C to stop the services. Development settings are stored in `.data`. Add a TMDB credential through the app Settings screen if you want full catalog browsing.
 
+## Build the browser HTML file
+
+With the frontend dependencies installed, run this from the repository root. Open the generated `.build/Download-Everything-From-Everywhere.html` in Chrome or Edge.
+
+```sh
+node packaging/browser/build.mjs
+```
+
+The generated file bundles the interface, shared styles, and Discover catalog. The browser contacts public metadata APIs and video hosts directly. Settings and any TMDB credential are stored by the browser for that file.
+
 ## Package for Windows
 
 Build the frontend first. On Windows, prepare a clean Windows x64 Node distribution, a dedicated Python 3.12 runtime with `backend/api/requirements.txt` installed, and an extracted [Microsoft.Web.WebView2 SDK package](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4370.26). The Python runtime directory must contain `python.exe`, its standard library, and the installed dependencies. Use a dedicated runtime directory because the packager includes its contents.

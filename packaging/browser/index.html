@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Download Everything From Everywhere</title>
+  <!-- styles -->
+</head>
+<body>
+  <div id="wrap" class="discover-page">
+    <header id="header">
+      <div class="brand-block">
+        <h1 class="brand">downloadeverythingfromeverywhere</h1>
+        <p class="brand-credit">App by CJ · Browser edition</p>
+      </div>
+      <nav class="app-links" aria-label="App">
+        <button type="button" id="open-player">Open video</button>
+        <button type="button" id="open-settings" class="settings-link" aria-label="Settings" title="Settings">⚙</button>
+      </nav>
+    </header>
+
+    <form id="search" class="search" role="search">
+      <input type="text" id="query" aria-label="Search titles" placeholder="Search movies and TV shows" maxlength="120" autocomplete="off">
+      <button type="submit">Search</button>
+      <button type="reset" id="clear-search" hidden>Clear</button>
+    </form>
+
+    <aside id="tmdb-setup" class="tmdb-setup" aria-labelledby="setup-title">
+      <div>
+        <strong id="setup-title">Add your own TMDB key</strong>
+        <p>Connect TMDB for the full movie and TV catalogs and more artwork.</p>
+      </div>
+      <button type="button" id="setup-tmdb" class="settings-save">Set up TMDB</button>
+    </aside>
+
+    <nav id="views" class="discover-modes" aria-label="Browse by type">
+      <button type="button" data-view="all" aria-pressed="true">Discover</button>
+      <button type="button" data-view="movie" aria-pressed="false">Movies</button>
+      <button type="button" data-view="tv" aria-pressed="false">TV shows</button>
+      <button type="button" data-view="anime" aria-pressed="false">Anime</button>
+    </nav>
+
+    <main id="catalog" aria-label="Catalog"></main>
+    <footer class="discover-credits">Title data from <a href="https://en.wikipedia.org/" target="_blank" rel="noreferrer">Wikipedia</a>,
+      <a href="https://www.tvmaze.com/" target="_blank" rel="noreferrer">TVmaze</a>,
+      <a href="https://myanimelist.net/" target="_blank" rel="noreferrer">MyAnimeList</a>, and
+      <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">TMDB</a>. Uses the TMDB API without endorsement.</footer>
+  </div>
+
+  <dialog id="settings" aria-labelledby="settings-heading">
+    <div class="dialog-heading"><h2 id="settings-heading">Settings</h2><button type="button" data-close>Close</button></div>
+    <form id="preferences">
+      <section class="settings-section" aria-labelledby="metadata-heading">
+        <h3 id="metadata-heading">The Movie Database</h3>
+        <p id="credential-state" class="setting-hint"></p>
+        <p class="setting-hint"><a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer">Get a key from your TMDB account</a></p>
+        <label class="token-label" for="token">API key or API Read Access Token</label>
+        <input id="token" name="token" type="password" maxlength="4096" autocomplete="off" spellcheck="false">
+        <button type="button" id="remove-token" hidden>Remove key</button>
+      </section>
+      <section class="settings-section" aria-labelledby="appearance-heading">
+        <h3 id="appearance-heading">Appearance and playback</h3>
+        <div class="setting-row"><label for="theme">Theme</label><select id="theme" name="theme"><option>Dark</option><option>Light</option><option>System</option></select></div>
+        <div class="setting-row"><label for="density">Layout</label><select id="density" name="density"><option>Comfortable</option><option>Compact</option></select></div>
+        <div class="setting-row"><label for="artwork">Artwork</label><select id="artwork" name="artwork"><option value="show">Show posters</option><option value="hide">Text only</option></select></div>
+        <div class="setting-row"><label for="volume">Starting volume</label><select id="volume" name="volume"><option value="1">100%</option><option value=".75">75%</option><option value=".5">50%</option><option value=".25">25%</option><option value="0">Silent</option></select></div>
+      </section>
+      <p id="settings-status" class="status" role="status"></p>
+      <button type="submit" class="settings-save">Save changes</button>
+    </form>
+  </dialog>
+
+  <dialog id="details" aria-labelledby="detail-title">
+    <div class="dialog-heading"><h2 id="detail-title"></h2><button type="button" data-close>Close</button></div>
+    <div id="detail-content"></div>
+  </dialog>
+
+  <dialog id="player" aria-labelledby="player-title">
+    <div class="dialog-heading"><h2 id="player-title">Open video</h2><button type="button" data-close>Close</button></div>
+    <form id="video-form">
+      <label for="video-url">Direct video URL</label>
+      <div class="video-url-row">
+        <input type="url" id="video-url" placeholder="https://example.com/video.mp4" required>
+        <button type="submit">Play URL</button>
+      </div>
+    </form>
+    <div class="file-row"><label for="video-file">Or open a file</label><input type="file" id="video-file" accept="video/*,.mkv"></div>
+    <video controls playsinline id="video" preload="metadata" hidden></video>
+    <p id="player-status" class="status" role="status"></p>
+  </dialog>
+  <!-- license -->
+  <!-- script -->
+</body>
+</html>
