@@ -21,7 +21,17 @@ export function downloadBlocked(states, url) {
 }
 
 export function playbackBlocked(states, url) {
-  return downloadBlocked(states, url) || !!sourceStatus(states, url).playbackFailed;
+  return downloadBlocked(states, url) || !!sourceStatus(states, url).playbackFailed || rateLimited(states, url);
+}
+
+export function rateLimited(states, url, now = Date.now()) {
+  try {
+    const origin = new URL(url).origin;
+    for (const [candidate, status] of states) {
+      if (status.code === "SOURCE_RATE_LIMIT" && status.retryUntil > now && new URL(candidate).origin === origin) return true;
+    }
+  } catch {}
+  return false;
 }
 
 export function nextPlayable(states, playing, candidates = []) {

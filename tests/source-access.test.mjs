@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { downloadBlocked, nextPlayable, playbackBlocked, sourceStatus, updateSourceStatus } from "../frontend/lib/source-access.js";
+import { downloadBlocked, nextPlayable, playbackBlocked, rateLimited, sourceStatus, updateSourceStatus } from "../frontend/lib/source-access.js";
 
 const a = "https://example.test/fixture.mp4?token=one";
 const b = "https://example.test/fixture.mp4?token=two";
@@ -36,4 +36,11 @@ test("manual playback skips denied alternatives and stops when none remain", () 
   const playing = { automatic: false, sources: [candidate(a), candidate(b), candidate(c)], index: 0 };
   assert.equal(nextPlayable(access, playing).url, c);
   assert.equal(nextPlayable(access, { ...playing, index: 2 }), undefined);
+});
+
+test("a temporary origin cooldown expires and does not permanently block files", () => {
+  const access = updateSourceStatus(new Map(), a, { code: "SOURCE_RATE_LIMIT", retryUntil: 100_000 });
+  assert.equal(rateLimited(access, b, 99_000), true);
+  assert.equal(rateLimited(access, b, 100_000), false);
+  assert.equal(downloadBlocked(access, b), false);
 });

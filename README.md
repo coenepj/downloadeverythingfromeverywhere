@@ -4,7 +4,7 @@ I have adapted the original Download Everything From Everywhere website into a d
 
 Movie pages have a **Stream** button that starts the built-in player and picks from the available compatible sources. **Find downloads** lists the results the app finds for a title. Direct file links download from inside the app. Series pages have season and episode controls, with **Play in app** on compatible sources. Source availability varies by title and provider.
 
-Each new source search or retry requests fresh results. File-shaped URLs are candidates until the download service receives a valid file response; an expired link, permission denial, server error, unsupported response or connection problem is reported separately. An incomplete search may still show results from sources that responded.
+Source searches run live when no recent result is available. Completed searches are reused briefly, with a 20-second minimum between explicit refreshes of the same completed search. File requests honor server-provided HTTP 429 Retry-After delays, defaulting to 60 seconds when absent. File-shaped URLs are candidates until the download service receives a valid file response; an expired link, permission denial, server error, unsupported response or connection problem is reported separately. An incomplete search may still show results from sources that responded.
 
 When a file request confirms that a URL is unavailable (including access denied), the app suppresses that exact URL for the current title session. The unavailable results can still be inspected, and a browser playback error does not prevent downloading an otherwise accessible file. A provider's refusal cannot be corrected by the app.
 

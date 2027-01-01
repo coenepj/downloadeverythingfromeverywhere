@@ -78,7 +78,7 @@ function MovieScreen({ id, initial = null, error: initialError = null, load = lo
     ? rankedMovieSources(results, movie, publicComplete ? publicLookup.sources : []) : [],
   [movie, results, autoSession, publicComplete, publicLookup]);
 
-  async function findSources() {
+  async function findSources(refresh = false) {
     if (!movie || job.current) return;
     const my = runId.current;
     const ac = new AbortController();
@@ -93,7 +93,7 @@ function MovieScreen({ id, initial = null, error: initialError = null, load = lo
         return;
       }
       await runDownloadStream(
-        { mode: "movie", title: movie.query || movie.name, year: movie.year, ...huntIds(movie), turnstile: token },
+        { mode: "movie", title: movie.query || movie.name, year: movie.year, ...huntIds(movie), turnstile: token, refresh },
         {
           signal: ac.signal,
           setStatus: (st) => {
@@ -111,19 +111,20 @@ function MovieScreen({ id, initial = null, error: initialError = null, load = lo
 
   function findDownloads() {
     setShowDownloads(true);
-    findSources();
+    if (!showDownloads && status?.phase === "done" && results.length) return;
+    findSources(showDownloads && status?.phase === "done");
   }
 
-  function startStream() {
+  function startStream(refresh = false) {
     if (!movie) return;
     setPlaying(playbackRequest([], true));
-    findSources();
+    if (refresh || status?.phase !== "done" || !results.length) findSources(refresh);
   }
 
   return (
     <>
       <MediaHero item={movie} />
-      {movie && <StreamPanel candidates={candidates} finding={status?.phase !== "done" || !publicComplete} onRetry={startStream} />}
+      {movie && <StreamPanel candidates={candidates} finding={status?.phase !== "done" || !publicComplete} onRetry={() => startStream(true)} />}
       {err && <p className="status">{err}</p>}
       {movie ? (
         <div className="movie-actions">

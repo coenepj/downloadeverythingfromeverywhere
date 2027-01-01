@@ -24,7 +24,7 @@ class SearchIntegrationTests(unittest.IsolatedAsyncioTestCase):
             return [json.loads(line) async for line in main._hunt_events(payload, request)]
 
         with patch.object(main, "scrapers_for", return_value=[provider]), \
-             patch.object(main, "_cache", SourceCache()), \
+             patch.object(main, "_cache", SourceCache(refresh_cooldown=0)), \
              patch.object(main, "call_scraper_async", scrape), \
              patch.object(main, "drop_dead", side_effect=lambda rows: [row for row in rows if row != dead]):
             for refresh, expected in [(False, first), (False, first), (True, replacement)]:

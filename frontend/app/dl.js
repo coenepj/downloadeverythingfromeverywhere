@@ -264,7 +264,7 @@ async function streamDownloads(body, { onEvent, signal }) {
     const r = await fetch(SCRAPE_API, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/x-ndjson", "X-Defe-Manual": "1" },
-      body: JSON.stringify({ ...body, refresh: true }),
+      body: JSON.stringify(body),
       signal: leave.signal,
       cache: "no-store",
     });
@@ -490,7 +490,8 @@ function Links({ results, expect }) {
         setAccess((current) => updateSourceStatus(current, source, { code: "FILE_CONFIRMED", message }));
       } else {
         message = result.error || `The local download service returned HTTP ${response.status}.`;
-        setAccess((current) => updateSourceStatus(current, source, { code: result.code || "DOWNLOAD_ERROR", message }));
+        setAccess((current) => updateSourceStatus(current, source, { code: result.code || "DOWNLOAD_ERROR", message,
+          ...(Number.isFinite(result.retryAfter) ? { retryUntil: Date.now() + result.retryAfter * 1000 } : {}) }));
       }
     } catch {
       message = "The local download service could not be reached.";

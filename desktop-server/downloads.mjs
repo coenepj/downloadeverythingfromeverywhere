@@ -28,16 +28,18 @@ const globalV6 = new BlockList();
 globalV6.addSubnet("2000::", 3, "ipv6");
 
 class DownloadError extends Error {
-  constructor(code, message, sourceStatus) {
+  constructor(code, message, sourceStatus, retryAfter) {
     super(message);
     this.code = code;
     this.sourceStatus = sourceStatus;
+    this.retryAfter = retryAfter;
   }
 }
 
 export function downloadFailure(error) {
   if (error instanceof DownloadError) {
-    return { error: error.message, code: error.code, ...(error.sourceStatus ? { sourceStatus: error.sourceStatus } : {}) };
+    return { error: error.message, code: error.code, ...(error.sourceStatus ? { sourceStatus: error.sourceStatus } : {}),
+      ...(Number.isFinite(error.retryAfter) ? { retryAfter: error.retryAfter } : {}) };
   }
   const code = error?.code;
   if (error?.name === "AbortError" || ["ABORT_ERR", "ETIMEDOUT", "ESOCKETTIMEDOUT"].includes(code)) {
@@ -53,6 +55,33 @@ export function downloadFailure(error) {
     return { code: "SOURCE_CONNECTION", error: "The connection to this source failed or was interrupted." };
   }
   return { code: "DOWNLOAD_INTERNAL", error: "The app could not prepare this download. Refresh the source search and retry." };
+}
+
+const rateLimits = new Map();
+
+export function retryDelay(value, now = Date.now()) {
+  if (typeof value !== "string") return 60;
+  const seconds = /^\d+$/.test(value.trim()) ? Number(value) : (Date.parse(value) - now) / 1000;
+  return Number.isFinite(seconds) ? Math.max(1, Math.ceil(seconds)) : 60;
+}
+
+function rateLimitError(seconds) {
+  return new DownloadError("SOURCE_RATE_LIMIT", `The source is limiting requests (HTTP 429). Try again in ${seconds} seconds.`, 429, seconds);
+}
+
+function checkRateLimit(url) {
+  const until = rateLimits.get(url.origin);
+  if (until > Date.now()) throw rateLimitError(Math.ceil((until - Date.now()) / 1000));
+  rateLimits.delete(url.origin);
+}
+
+function rememberRateLimit(original, final, headers) {
+  const now = Date.now(), seconds = retryDelay(headers?.["retry-after"], now);
+  for (const [origin, until] of rateLimits) if (until <= now) rateLimits.delete(origin);
+  for (const url of [original, final]) {
+    rateLimits.set(url.origin, Math.max(rateLimits.get(url.origin) || 0, now + seconds * 1000));
+  }
+  return rateLimitError(seconds);
 }
 
 function sourceStatusError(status) {
@@ -90,6 +119,7 @@ function publicUrl(value, base) {
 
 async function openFile(url, signal) {
   for (let redirects = 0; ; redirects++) {
+    checkRateLimit(url);
     const upstream = await new Promise((resolve, reject) => {
       const request = get(url, {
         signal, lookup: publicLookup, agent: false,
@@ -145,6 +175,7 @@ let preparing = 0;
 
 export async function prepareDownload(source, label, client, open = openFile) {
   const original = publicUrl(source);
+  checkRateLimit(original);
   if (preparing + pending.size >= 8) return { code: "DOWNLOAD_BUSY", error: "Too many files are opening. Try again in a moment." };
   preparing++;
   const controller = new AbortController();
@@ -155,6 +186,7 @@ export async function prepareDownload(source, label, client, open = openFile) {
   try {
     const result = await open(original, controller.signal);
     upstream = result.upstream;
+    if (upstream.statusCode === 429) throw rememberRateLimit(original, result.url, upstream.headers);
     if (upstream.statusCode !== 200) throw sourceStatusError(upstream.statusCode);
     const { headers } = upstream;
     const name = fileName(headers, result.url, original, label);

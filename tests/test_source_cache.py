@@ -28,6 +28,7 @@ class SourceSearchTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_refresh_replaces_old_signed_links_and_expiry_fetches_again(self):
         await self.search()
+        self.now += 20
         self.scrape.return_value = ["new"]
         self.validate.return_value = ["new"]
         self.assertEqual(await self.search(True), (["NEW"], "fresh"))
@@ -37,9 +38,15 @@ class SourceSearchTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_scraper_timeout_does_not_resurrect_previous_results(self):
         await self.search()
+        self.now += 20
         self.scrape.return_value = None
         self.assertEqual(await self.search(True), ([], "timeout"))
         self.assertEqual(await self.search(), ([], "timeout"))
+
+    async def test_rapid_refresh_reuses_completed_search(self):
+        await self.search()
+        self.assertEqual(await self.search(True), (["AVAILABLE"], "cached"))
+        self.scrape.assert_awaited_once()
 
     async def test_validation_timeout_is_not_cached(self):
         self.validate.side_effect = asyncio.TimeoutError

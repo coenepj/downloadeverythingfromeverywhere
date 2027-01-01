@@ -82,6 +82,7 @@ export default function SeriesDownload({ id, initial = null, error: initialError
           ...huntIds(tv),
           season,
           turnstile: token,
+          refresh: statusMap[key]?.phase === "done",
         },
         {
           signal: ac.signal,
@@ -117,6 +118,7 @@ export default function SeriesDownload({ id, initial = null, error: initialError
           season,
           episode,
           turnstile: token,
+          refresh: statusMap[key]?.phase === "done",
         },
         {
           signal: ac.signal,
