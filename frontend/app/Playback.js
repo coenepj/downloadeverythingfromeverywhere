@@ -5,6 +5,7 @@ import { isSemiDirectLink, isTelegramLink } from "../lib/scrapers/_rank.js";
 import { groupDownloadLinks, matchesPlaybackTitle } from "../lib/scrapers/_tags.js";
 
 export const Playback = createContext(null);
+export const SourceAccess = createContext(null);
 
 let playbackSession = 0;
 

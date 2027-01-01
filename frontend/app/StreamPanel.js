@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Playback } from "./Playback.js";
+import { Playback, SourceAccess } from "./Playback.js";
+import { downloadBlocked, nextPlayable, updateSourceStatus } from "../lib/source-access.js";
 
 const STARTUP_TIMEOUT = 20000;
 const QUICK_START_TIMEOUT = 10000;
@@ -17,7 +18,7 @@ function advance(current, next, previousError = null) {
   return {
     ...current,
     sources: current.automatic ? [...current.sources, next] : current.sources,
-    index: current.automatic ? current.sources.length : current.index + 1,
+    index: current.automatic ? current.sources.length : current.sources.indexOf(next),
     attempt: current.attempt + 1,
     previousError,
     failure: null,
@@ -27,6 +28,7 @@ function advance(current, next, previousError = null) {
 
 export default function StreamPanel({ candidates = [], finding = false, onRetry }) {
   const [playing, setPlaying] = useContext(Playback);
+  const [access, setAccess] = useContext(SourceAccess);
   const [ready, setReady] = useState(null);
   const video = useRef(null);
   const volume = useRef(null);
@@ -41,9 +43,7 @@ export default function StreamPanel({ candidates = [], finding = false, onRetry 
   const session = playing?.session;
   const automatic = playing?.automatic;
   const source = playing?.sources[playing.index];
-  const next = automatic
-    ? candidates.find((candidate) => !playing.sources.some((tried) => tried.url === candidate.url))
-    : playing?.sources[playing.index + 1];
+  const next = nextPlayable(access, playing, candidates);
   const latestNext = useRef(null);
   const quickFallback = automatic && Boolean(next);
   const autoSelect = quickFallback && (!source || (playing.failure && playing.retryWhenFound));
@@ -58,13 +58,15 @@ export default function StreamPanel({ candidates = [], finding = false, onRetry 
   }, [session]);
 
   const fail = useCallback((request, message, beforePlayback) => {
+    const failedSource = request.sources[request.index];
+    if (beforePlayback && failedSource) setAccess((states) => updateSourceStatus(states, failedSource.url, { playbackFailed: message }));
     setPlaying((current) => {
       if (current !== request) return current;
-      const fallback = current.automatic ? latestNext.current : current.sources[current.index + 1];
+      const fallback = latestNext.current;
       return beforePlayback && fallback ? advance(current, fallback, message)
         : { ...current, failure: message, retryWhenFound: current.automatic && beforePlayback };
     });
-  }, [setPlaying]);
+  }, [setPlaying, setAccess]);
 
   useEffect(() => {
     if (!autoSelect) return;
@@ -74,6 +76,13 @@ export default function StreamPanel({ candidates = [], finding = false, onRetry 
     }, selectionDelay);
     return () => clearTimeout(timeout);
   }, [autoSelect, playing, selectionDelay, setPlaying]);
+
+  const sourceDenied = source && downloadBlocked(access, source.url);
+  useEffect(() => {
+    if (sourceDenied && playing && !playing.failure && ready !== playing) {
+      fail(playing, "The source refused a file request or is unavailable.", true);
+    }
+  }, [sourceDenied, playing, ready, fail]);
 
   useEffect(() => {
     const element = video.current;
@@ -92,6 +101,8 @@ export default function StreamPanel({ candidates = [], finding = false, onRetry 
 
   function retry() {
     if (automatic) { onRetry?.(); return; }
+    if (source && downloadBlocked(access, source.url)) return;
+    if (source) setAccess((states) => updateSourceStatus(states, source.url, { playbackFailed: null }));
     setPlaying((current) => current === playing
       ? { ...current, attempt: current.attempt + 1, failure: null, previousError: null }
       : current);
@@ -99,7 +110,7 @@ export default function StreamPanel({ candidates = [], finding = false, onRetry 
 
   return (
     <section className="panel stream-player" aria-label="Video player" ref={player}>
-      {source && !playing.failure && <video ref={setVideo} key={`${session}:${playing.attempt}`} src={source.url} controls autoPlay playsInline preload="auto" tabIndex={0} referrerPolicy="no-referrer"
+      {source && !playing.failure && (!sourceDenied || ready === playing) && <video ref={setVideo} key={`${session}:${playing.attempt}`} src={source.url} controls autoPlay playsInline preload="auto" tabIndex={0} referrerPolicy="no-referrer"
         onVolumeChange={(event) => { volume.current = event.currentTarget.volume; }}
         onCanPlay={() => setReady(playing)}
         onError={(event) => {
@@ -110,7 +121,7 @@ export default function StreamPanel({ candidates = [], finding = false, onRetry 
         <span>{source?.label || "Stream"}{source && (automatic ? <> · Attempt {playing.attempt}</> : playing.sources.length > 1 && <> · Source {playing.index + 1} of {playing.sources.length}</>)}</span>
         <div className="stream-actions">
           {next && source && <button type="button" onClick={() => setPlaying((current) => current === playing ? advance(current, next) : current)}>Next source</button>}
-          {canRetry && <button type="button" onClick={retry}>{automatic ? "Search again" : "Retry"}</button>}
+          {canRetry && (automatic || !source || !downloadBlocked(access, source.url)) && <button type="button" onClick={retry}>{automatic ? "Search again" : "Retry"}</button>}
           <button type="button" onClick={() => setPlaying(null)}>Stop</button>
         </div>
       </div>

@@ -6,6 +6,8 @@ Movie pages have a **Stream** button that starts the built-in player and picks f
 
 Each new source search or retry requests fresh results. File-shaped URLs are candidates until the download service receives a valid file response; an expired link, permission denial, server error, unsupported response or connection problem is reported separately. An incomplete search may still show results from sources that responded.
 
+When a file request confirms that a URL is unavailable (including access denied), the app suppresses that exact URL for the current title session. The unavailable results can still be inspected, and a browser playback error does not prevent downloading an otherwise accessible file. A provider's refusal cannot be corrected by the app.
+
 ## Download
 
 [Get the latest release](https://github.com/coenepj/downloadeverythingfromeverywhere/releases/latest) or [browse the archived Windows versions](https://github.com/coenepj/downloadeverythingfromeverywhere/releases/tag/windows-archive). Each release includes SHA-256 checksums for its installers.
