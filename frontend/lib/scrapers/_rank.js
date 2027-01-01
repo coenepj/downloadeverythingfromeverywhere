@@ -82,8 +82,7 @@ export function siteLabel(name) {
   return SITE_LABEL[name] || name;
 }
 
-const DIRECT_RE =
-  /(r2\.dev|workers\.dev|foxcloud\.rest|neetflixcdn|drive\.google\.com\/uc|video-downloads\.googleusercontent|vikingfile\.com\/download|download\d*\.mediafire|111477|sermoviedown|highxhd|archive\.org|uupload\.ir|hakunaymatata\.com|vadapav\.mov|tattooin\.ru|public\.animeout|nimbus\.animeout|mydriveku|dl\.anime7\.download|^https:\/\/download\.blender\.org\/|\.mkv($|\?)|\.mp4($|\?)|\.rar($|\?))/i;
+const FILE_PATH = /\.(?:mp4|m4v|webm|mkv|ogv|mov|avi|mpeg|mpg|ts|m2ts|wmv|flv|zip|rar|7z|srt|ass|vtt)$/i;
 
 const SEMI_RE =
   /(mega\.nz|gofile\.io|pixeldrain|hubcloud|hubdrive|gdflix|firefiles|clicknupload|fileditch|mediafire\.com|vikingfile\.com|krakenfiles|buzzheavier|drive\.google\.com)/i;
@@ -97,9 +96,12 @@ function asUrl(item) {
 }
 
 export function isDirectLink(item) {
-  const url = asUrl(item);
-  if (/hubcloud|hubdrive|pixeldrain/i.test(url)) return false;
-  return DIRECT_RE.test(url);
+  // A path ending in a file extension is a candidate, not proof that a
+  // successful download will return a file. The gateway verifies the response.
+  try {
+    const url = new URL(asUrl(item));
+    return url.protocol === "https:" && !url.username && !url.password && FILE_PATH.test(decodeURIComponent(url.pathname));
+  } catch { return false; }
 }
 
 export function isTelegramLink(item) {

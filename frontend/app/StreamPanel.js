@@ -3,8 +3,8 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Playback } from "./Playback.js";
 
-const STARTUP_TIMEOUT = 15000;
-const QUICK_START_TIMEOUT = 5500;
+const STARTUP_TIMEOUT = 20000;
+const QUICK_START_TIMEOUT = 10000;
 const SOURCE_SELECTION_TIME = 650;
 const MEDIA_ERRORS = {
   1: "Loading was interrupted.",
@@ -107,10 +107,10 @@ export default function StreamPanel({ candidates = [], finding = false, onRetry 
           fail(playing, MEDIA_ERRORS[element.error?.code] || "This source could not be played.", !element.played.length);
         }} />}
       <div className="stream-caption">
-        <span>{source?.label || "Stream"}{!automatic && playing.sources.length > 1 && <> · Source {playing.index + 1} of {playing.sources.length}</>}</span>
+        <span>{source?.label || "Stream"}{source && (automatic ? <> · Attempt {playing.attempt}</> : playing.sources.length > 1 && <> · Source {playing.index + 1} of {playing.sources.length}</>)}</span>
         <div className="stream-actions">
           {next && source && <button type="button" onClick={() => setPlaying((current) => current === playing ? advance(current, next) : current)}>Next source</button>}
-          {canRetry && <button type="button" onClick={retry}>Retry</button>}
+          {canRetry && <button type="button" onClick={retry}>{automatic ? "Search again" : "Retry"}</button>}
           <button type="button" onClick={() => setPlaying(null)}>Stop</button>
         </div>
       </div>

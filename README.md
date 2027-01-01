@@ -4,6 +4,8 @@ I have adapted the original Download Everything From Everywhere website into a d
 
 Movie pages have a **Stream** button that starts the built-in player and picks from the available compatible sources. **Find downloads** lists the results the app finds for a title. Direct file links download from inside the app. Series pages have season and episode controls, with **Play in app** on compatible sources. Source availability varies by title and provider.
 
+Each new source search or retry requests fresh results. File-shaped URLs are candidates until the download service receives a valid file response; an expired link, permission denial, server error, unsupported response or connection problem is reported separately. An incomplete search may still show results from sources that responded.
+
 ## Download
 
 [Get the latest release](https://github.com/coenepj/downloadeverythingfromeverywhere/releases/latest) or [browse the archived Windows versions](https://github.com/coenepj/downloadeverythingfromeverywhere/releases/tag/windows-archive). Each release includes SHA-256 checksums for its installers.

@@ -263,7 +263,7 @@ async function streamDownloads(body, { onEvent, signal }) {
     const r = await fetch(SCRAPE_API, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/x-ndjson", "X-Defe-Manual": "1" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ ...body, refresh: true }),
       signal: leave.signal,
       cache: "no-store",
     });
@@ -310,7 +310,7 @@ function statusLabel(st) {
   if (!st) return null;
   if (st.phase === "start") return "starting…";
   if (st.phase === "done") {
-    if (st.msg) return st.msg;
+    if (st.msg && st.found == null) return st.msg;
     return st.found ? `done - ${st.found} site${st.found === 1 ? "" : "s"}` : "done - no links";
   }
   if (st.site) return `getting ${siteLabel(st.site)}... (${st.done || 0}/${st.total || "?"})`;
@@ -473,7 +473,7 @@ function Links({ results, expect }) {
         headers: { "Content-Type": "application/json", "X-Defe-Manual": "1" },
         body: JSON.stringify({ source, name }),
       });
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
       if (response.ok && /^[\da-f-]{36}$/.test(result.id || "")) {
         const frame = document.createElement("iframe");
         frame.hidden = true;
@@ -481,11 +481,12 @@ function Links({ results, expect }) {
         frame.src = `/desktop/download/${result.id}`;
         document.body.append(frame);
         setTimeout(() => frame.remove(), 60_000);
+        message = "File response confirmed. Download handed to the browser.";
       } else {
-        message = result.error || "The app could not open this download.";
+        message = result.error || `The local download service returned HTTP ${response.status}.`;
       }
     } catch {
-      message = "The app could not open this download.";
+      message = "The local download service could not be reached.";
     }
     setDownloadStatus((current) => ({ ...current, [source]: message ? { message } : undefined }));
   }
@@ -522,10 +523,10 @@ function Links({ results, expect }) {
                   <div className="dl-meta-row">
                     {hasTags ? (
                       <span className="dl-tags">
-                        {direct ? <span className="dl-tag direct">Direct</span> : null}
-                        {semi ? <span className="dl-tag semi">Semi-direct</span> : null}
+                        {direct ? <span className="dl-tag direct" title="File-like URL; the app checks the response when you click Download.">File link · unchecked</span> : null}
+                        {semi ? <span className="dl-tag semi">Host page</span> : null}
                         {tg ? <span className="dl-tag telegram">Telegram</span> : null}
-                        {ads ? <span className="dl-tag ads">Ads</span> : null}
+                        {ads ? <span className="dl-tag ads">Unverified link</span> : null}
                         {warn ? (
                           <span className="dl-tag warn" title="name/url looks like a different show, season, or episode">
                             Possible wrong file
@@ -606,7 +607,10 @@ export function ResultFold({ results, status, expect }) {
   const n = results?.length || 0;
   if (!n && status?.phase === "done") return <p className="status">{status.msg || "no links found."}</p>;
   if (!n) return null;
-  return <Links results={results} expect={expect} />;
+  return <>
+    {status?.msg && <p className="status">{status.msg}</p>}
+    <Links results={results} expect={expect} />
+  </>;
 }
 
 function fillDurationMs() {
@@ -655,6 +659,7 @@ export function DlControl({ label, status, onClick, locked }) {
       className={`dl-btn${running ? " dl-btn-run" : ""}`}
       disabled={running || locked || capped}
       onClick={onClick}
+      title={status?.phase === "done" ? "Search again for fresh links" : undefined}
     >
       {running ? <span className="dl-btn-fill" style={{ width: `${pct}%` }} /> : null}
       <span className="dl-btn-label">{status ? statusLabel(status) : label}</span>
@@ -714,7 +719,8 @@ export async function runDownloadStream(body, { setStatus, setResults, signal })
           setStatus({ phase: "run", site: ev.site, done: ev.done, total: ev.total, found: acc.length });
         } else if (ev.t === "done") {
           sawDone = true;
-          setStatus({ phase: "done", found: acc.length, total: ev.total });
+          setStatus({ phase: "done", found: acc.length, total: ev.total,
+            ...(ev.incomplete ? { msg: `${ev.incomplete} source check${ev.incomplete === 1 ? "" : "s"} did not finish. Refresh to try again.` } : {}) });
         } else if (ev.t === "busy") {
           sawDone = true;
           setStatus({ phase: "done", msg: "busy - try again" });
@@ -724,7 +730,7 @@ export async function runDownloadStream(body, { setStatus, setResults, signal })
         }
       },
     });
-    if (!signal?.aborted && !sawDone) setStatus({ phase: "done", found: acc.length });
+    if (!signal?.aborted && !sawDone) setStatus({ phase: "done", found: acc.length, msg: "The source search ended early. Refresh to try again." });
   } catch (e) {
     if (e?.name === "AbortError" || signal?.aborted) return;
     setStatus({ phase: "done", msg: String(e.message || e), found: acc.length });

@@ -83,6 +83,7 @@ function MovieScreen({ id, initial = null, error: initialError = null, load = lo
     const my = runId.current;
     const ac = new AbortController();
     job.current = ac;
+    setResults([]);
     setStatus({ phase: "start", done: 0, total: "?" });
     try {
       const token = await gateHunt();
@@ -110,20 +111,19 @@ function MovieScreen({ id, initial = null, error: initialError = null, load = lo
 
   function findDownloads() {
     setShowDownloads(true);
-    if (!showDownloads && status?.phase === "done" && results.length) return;
     findSources();
   }
 
-  function startStream(retry = false) {
+  function startStream() {
     if (!movie) return;
     setPlaying(playbackRequest([], true));
-    if (retry || status?.phase !== "done" || !rankedMovieSources(results, movie).length) findSources();
+    findSources();
   }
 
   return (
     <>
       <MediaHero item={movie} />
-      {movie && <StreamPanel candidates={candidates} finding={status?.phase !== "done" || !publicComplete} onRetry={() => startStream(true)} />}
+      {movie && <StreamPanel candidates={candidates} finding={status?.phase !== "done" || !publicComplete} onRetry={startStream} />}
       {err && <p className="status">{err}</p>}
       {movie ? (
         <div className="movie-actions">

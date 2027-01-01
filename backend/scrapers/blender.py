@@ -8,7 +8,8 @@ _FILES = {
         ("360p M4V (ZIP)", "https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_640x360.m4v.zip"),
     )),
     "sintel": (2010, (
-        ("1080p MKV", "https://download.blender.org/durian/movies/Sintel.2010.1080p.mkv"),
+        ("1080p MKV (ZIP)", "https://mirror.clarkson.edu/blender/demo/movies/Sintel.2010.1080p.mkv.zip"),
+        ("720p MKV (ZIP)", "https://download.blender.org/demo/movies/Sintel.2010.720p.mkv.zip"),
     )),
     "tears of steel": (2012, (
         ("1080p WebM (ZIP)", "https://download.blender.org/demo/movies/ToS/tears_of_steel_1080p.webm.zip"),
