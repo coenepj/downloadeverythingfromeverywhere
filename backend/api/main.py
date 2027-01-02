@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import importlib
 import inspect
+import ipaddress
 import json
 import os
 import pkgutil
@@ -28,6 +29,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scrapers._alive import drop_dead
+from scrapers._source_cache import SourceCache, search_sources
 from scrapers.blender import official_release
 
 # Lower = start sooner. Direct/API first; CF/ad-wall/captcha last.
@@ -36,9 +38,6 @@ LANES = 8
 SITE_DEADLINE_S = 10.0
 HUNT_DEADLINE_S = 40.0
 DROP_DEAD_S = 3.0
-CACHE_TTL_HIT = 1800.0
-CACHE_TTL_MISS = 600.0
-CACHE_MAX = 1500
 SKIP_FAILS = 2
 SKIP_FOR_S = 60.0
 
@@ -200,35 +199,13 @@ class _Lane:
 
 
 _lanes = [_Lane() for _ in range(LANES)]
-_cache: dict[tuple, tuple[float, list]] = {}
+_cache = SourceCache()
 _fail_n: dict[str, int] = {}
 _fail_until: dict[str, float] = {}
 
 
 def _ckey(name: str, mode: str, kw: dict) -> tuple:
-    return (name, mode, kw.get("title"), kw.get("year"), kw.get("tmdb_id"), kw.get("season"), kw.get("episode"))
-
-
-def _cache_get(key: tuple):
-    rec = _cache.get(key)
-    if not rec:
-        return None
-    exp, val = rec
-    if exp < time.monotonic():
-        _cache.pop(key, None)
-        return None
-    return val
-
-
-def _cache_put(key: tuple, val: list, ttl: float):
-    if len(_cache) >= CACHE_MAX:
-        now = time.monotonic()
-        for k, (exp, _) in list(_cache.items()):
-            if exp < now:
-                _cache.pop(k, None)
-        while len(_cache) >= CACHE_MAX and _cache:
-            _cache.pop(next(iter(_cache)))
-    _cache[key] = (time.monotonic() + ttl, val)
+    return (name, mode, kw.get("title"), kw.get("year"), kw.get("tmdb_id"), kw.get("imdb_id"), kw.get("season"), kw.get("episode"))
 
 
 def _skip_site(name: str) -> bool:
@@ -291,6 +268,7 @@ class Body(BaseModel):
     mal_id: int | str | None = None
     anime: bool = False
     turnstile: str | None = None
+    refresh: bool = False
 
 
 def scrapers_for(mode: str, mal: bool = False) -> list[dict[str, Any]]:
@@ -512,11 +490,29 @@ def is_single_episode_ref(name: str, url: str = "") -> bool:
     return False
 
 
+def supported_source(url: str) -> bool:
+    """Only return candidates the desktop gateway can accept."""
+    try:
+        parsed = urlparse(url)
+        host = (parsed.hostname or "").rstrip(".")
+        if (parsed.scheme != "https" or parsed.username is not None or parsed.password is not None
+                or parsed.port not in (None, 443) or "." not in host
+                or host.endswith((".localhost", ".local", ".internal"))):
+            return False
+        try:
+            ipaddress.ip_address(host)
+            return False
+        except ValueError:
+            return True
+    except ValueError:
+        return False
+
+
 def normalize_items(items: list[Any], type_tag: str, title: str = "") -> list[dict]:
     out, seen = [], set()
     for it in items or []:
         url = link_url(it)
-        if not url or not url.startswith("http") or url in seen:
+        if not url or not supported_source(url) or url in seen:
             continue
         seen.add(url)
         raw_name = clean_display_name(link_name(it))
@@ -641,46 +637,50 @@ async def _hunt_events(body: Body, request: Request) -> AsyncIterator[bytes]:
 
     done = 0
     found = 0
+    incomplete = 0
     lock = asyncio.Lock()
     q: asyncio.Queue[dict | None] = asyncio.Queue()
     stop = asyncio.Event()
 
     async def one(s: dict):
-        nonlocal done, found
+        nonlocal done, found, incomplete
         if stop.is_set():
             return
         async with _site_slots:
             if stop.is_set() or _skip_site(s["name"]):
                 async with lock:
                     done += 1
+                    incomplete += 1
                     d = done
                 await q.put({"t": "miss", "site": s["name"], "done": d, "total": total})
                 return
             await q.put({"t": "check", "site": s["name"], "done": done, "total": total})
             key = _ckey(s["name"], mode, kw)
-            cached = _cache_get(key)
-            if cached is not None:
-                links = cached
-            else:
+
+            async def scrape():
                 links = await call_scraper_async(s, mode, kw, timeout=SITE_DEADLINE_S)
                 if links is None:
                     _note_timeout(s["name"])
-                    links = []
                 else:
                     _note_ok(s["name"])
-                    _cache_put(key, links, CACHE_TTL_HIT if links else CACHE_TTL_MISS)
-            if links and cached is None:
+                return links
+
+            async def validate(links):
                 loop = asyncio.get_running_loop()
-                try:
-                    links = await asyncio.wait_for(
-                        loop.run_in_executor(_executor, drop_dead, links),
-                        timeout=DROP_DEAD_S,
-                    )
-                except Exception:
-                    pass
-            final = normalize_items(links, type_tag, kw.get("title") or "") if links else []
+                return await asyncio.wait_for(
+                    loop.run_in_executor(_executor, drop_dead, links), timeout=DROP_DEAD_S)
+
+            try:
+                final, outcome = await search_sources(
+                    _cache, key, refresh=body.refresh, scrape=scrape, validate=validate,
+                    normalize=lambda links: normalize_items(links, type_tag, kw.get("title") or ""),
+                )
+            except Exception:
+                final, outcome = [], "error"
             async with lock:
                 done += 1
+                if outcome in {"timeout", "unchecked", "error"}:
+                    incomplete += 1
                 d = done
                 if final:
                     found += 1
@@ -697,7 +697,8 @@ async def _hunt_events(body: Body, request: Request) -> AsyncIterator[bytes]:
             await asyncio.wait_for(asyncio.gather(*(one(s) for s in sites)), timeout=HUNT_DEADLINE_S)
         except (asyncio.TimeoutError, asyncio.CancelledError):
             pass
-        await q.put(None)
+        finally:
+            await q.put(None)
 
     runner = asyncio.create_task(run_all())
 
@@ -733,7 +734,8 @@ async def _hunt_events(body: Body, request: Request) -> AsyncIterator[bytes]:
         except asyncio.CancelledError:
             pass
     if not await request.is_disconnected():
-        yield (json.dumps({"t": "done", "found": found, "total": total}) + "\n").encode()
+        yield (json.dumps({"t": "done", "found": found, "total": total,
+                           "incomplete": incomplete + total - done}) + "\n").encode()
 
 
 @app.get("/health")

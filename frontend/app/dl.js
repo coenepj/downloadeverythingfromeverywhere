@@ -5,7 +5,8 @@ import { sortDownloadResults, sortDownloadGroups, siteLabel, SITE_RANK, isDirect
 import { groupDownloadLinks, matchesPlaybackTitle, possibleWrongFile } from "../lib/scrapers/_tags.js";
 import { SCRAPE_API } from "../lib/scrape-api.js";
 import SiteHeader from "./SiteHeader.js";
-import { Playback, playbackRequest, playableHosters } from "./Playback.js";
+import { Playback, SourceAccess, playbackRequest, playableHosters } from "./Playback.js";
+import { downloadBlocked, playbackBlocked, sourceStatus, updateSourceStatus } from "../lib/source-access.js";
 
 const QUALITY_ORDER = ["2160p", "1080p", "720p", "540p", "480p", "400p", "360p"];
 const METHOD_ORDER = ["REMUX", "BluRay", "WEB-DL", "WEBRip", "HDTV", "HDRip", "DVDRip", "Hybrid"];
@@ -310,7 +311,7 @@ function statusLabel(st) {
   if (!st) return null;
   if (st.phase === "start") return "starting…";
   if (st.phase === "done") {
-    if (st.msg) return st.msg;
+    if (st.msg && st.found == null) return st.msg;
     return st.found ? `done - ${st.found} site${st.found === 1 ? "" : "s"}` : "done - no links";
   }
   if (st.site) return `getting ${siteLabel(st.site)}... (${st.done || 0}/${st.total || "?"})`;
@@ -370,10 +371,10 @@ function FilterSelect({ label, value, options, onChange }) {
   );
 }
 
-function playbackSources(group, selected, mirrors, groups, expect) {
+function playbackSources(group, selected, mirrors, groups, expect, access) {
   const sources = new Map();
   function add({ url }, name) {
-    if (sources.size < 5 && !sources.has(url.href)) {
+    if (sources.size < 5 && !sources.has(url.href) && !playbackBlocked(access, url.href)) {
       sources.set(url.href, { url: url.href, label: `${name} · ${url.hostname}` });
     }
   }
@@ -397,6 +398,7 @@ function playbackSources(group, selected, mirrors, groups, expect) {
 
 function Links({ results, expect }) {
   const playback = useContext(Playback);
+  const [access, setAccess] = useContext(SourceAccess);
   const rows = sortDownloadResults(results);
   const groups = groupDownloadLinks(rows);
   const [provider, setProvider] = useState("");
@@ -404,6 +406,28 @@ function Links({ results, expect }) {
   const [method, setMethod] = useState("");
   const [selected, setSelected] = useState([]);
   const [downloadStatus, setDownloadStatus] = useState({});
+  const [showUnavailable, setShowUnavailable] = useState(false);
+  const activeDownloads = useRef(new Map());
+
+  useEffect(() => {
+    const downloads = activeDownloads.current;
+    function onResult(event) {
+      const { id, state, reason } = event.detail || {};
+      const source = downloads.get(id);
+      if (!source) return;
+      downloads.delete(id);
+      const message = state === "completed" ? "Download saved."
+        : reason === "FileAccessDenied" ? "Windows couldn't write to the selected folder. Try saving to another folder."
+        : reason === "UserCanceled" ? "Download canceled." : "The download was interrupted. Try the source again.";
+      setDownloadStatus((current) => ({ ...current, [source]: { message } }));
+    }
+    window.addEventListener("defe-download-result", onResult);
+    return () => {
+      window.removeEventListener("defe-download-result", onResult);
+      downloads.clear();
+    };
+  }, []);
+
   if (!groups.length) return null;
 
   const allTags = [];
@@ -431,6 +455,8 @@ function Links({ results, expect }) {
   });
 
   const list = sortDownloadGroups(filtered);
+  const unavailable = list.filter((g) => g.hosters.length && g.hosters.every((h) => downloadBlocked(access, h.url)));
+  const visible = showUnavailable ? list : list.filter((g) => !unavailable.includes(g));
 
   function isOn(t) {
     if (isProvider(t)) return provider === t;
@@ -460,7 +486,7 @@ function Links({ results, expect }) {
   }
 
   async function downloadFile(source, name) {
-    if (downloadStatus[source]?.preparing) return;
+    if (downloadStatus[source]?.preparing || downloadBlocked(access, source)) return;
     if (isTelegramLink(source)) {
       setDownloadStatus((current) => ({ ...current, [source]: { message: "This result is a Telegram page. The app needs a direct media file to download." } }));
       return;
@@ -473,19 +499,29 @@ function Links({ results, expect }) {
         headers: { "Content-Type": "application/json", "X-Defe-Manual": "1" },
         body: JSON.stringify({ source, name }),
       });
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
       if (response.ok && /^[\da-f-]{36}$/.test(result.id || "")) {
+        for (const [id, url] of activeDownloads.current) {
+          if (url === source) activeDownloads.current.delete(id);
+        }
+        activeDownloads.current.set(result.id, source);
+        message = "Download started. Check your browser's downloads for progress.";
+        setDownloadStatus((current) => ({ ...current, [source]: { message } }));
+        setAccess((current) => updateSourceStatus(current, source, { code: "FILE_CONFIRMED", message }));
         const frame = document.createElement("iframe");
         frame.hidden = true;
         frame.title = "File download";
         frame.src = `/desktop/download/${result.id}`;
         document.body.append(frame);
         setTimeout(() => frame.remove(), 60_000);
+        return;
       } else {
-        message = result.error || "The app could not open this download.";
+        message = result.error || `The local download service returned HTTP ${response.status}.`;
+        setAccess((current) => updateSourceStatus(current, source, { code: result.code || "DOWNLOAD_ERROR", message,
+          ...(Number.isFinite(result.retryAfter) ? { retryUntil: Date.now() + result.retryAfter * 1000 } : {}) }));
       }
     } catch {
-      message = "The app could not open this download.";
+      message = "The local download service could not be reached.";
     }
     setDownloadStatus((current) => ({ ...current, [source]: message ? { message } : undefined }));
   }
@@ -498,7 +534,7 @@ function Links({ results, expect }) {
           const org = organizeTags([g.site, ...g.tags]);
           const tags = boxTags(org);
           const warn = possibleWrongFile(g, expect);
-          const primary = g.hosters[0]?.url;
+          const primary = g.hosters.find((h) => !downloadBlocked(access, h.url))?.url;
           const urls = (g.hosters || []).map((h) => h.url);
           const tg = urls.some(isTelegramLink);
           const ads = urls.some((u) => u && !isTelegramLink(u) && !isDirectLink(u) && !isSemiDirectLink(u));
@@ -506,14 +542,16 @@ function Links({ results, expect }) {
           const direct = !ads && !tg && !semi && urls.some(isDirectLink);
           const hasTags = tags.length > 0 || warn || direct || semi || ads || tg;
           const hasHosters = g.hosters.length > 1;
-          const playable = playback && !warn ? playableHosters(g) : [];
+          const playable = playback && !warn ? playableHosters(g).filter((h) => !playbackBlocked(access, h.url.href)) : [];
+          const checkedFile = urls.some((url) => sourceStatus(access, url).code === "FILE_CONFIRMED");
+          const allUnavailable = urls.every((url) => downloadBlocked(access, url));
           return (
             <li key={`${g.site}-${g.name}-${g.hosters.map((h) => h.url).join("|")}`}>
               <div className="dl-box">
                 <div className="dl-result-title">
                   <SiteName name={g.name} onDownload={primary ? () => downloadFile(primary, g.name) : null} disabled={downloadStatus[primary]?.preparing} />
                   {playable.map((source) => <button key={source.url.href} type="button" className="dl-btn dl-play"
-                    onClick={() => playback[1](playbackRequest(playbackSources(g, source, playable, list, expect)))}>
+                    onClick={() => playback[1](playbackRequest(playbackSources(g, source, playable, visible, expect, access)))}>
                     <span aria-hidden="true">▶</span>{" "}
                     {playable.length === 1 ? "Play in app" : `Play in app · ${source.label}`}
                   </button>)}
@@ -522,10 +560,10 @@ function Links({ results, expect }) {
                   <div className="dl-meta-row">
                     {hasTags ? (
                       <span className="dl-tags">
-                        {direct ? <span className="dl-tag direct">Direct</span> : null}
-                        {semi ? <span className="dl-tag semi">Semi-direct</span> : null}
+                        {allUnavailable ? <span className="dl-tag warn">Unavailable</span> : checkedFile ? <span className="dl-tag direct">File response confirmed</span> : direct ? <span className="dl-tag direct" title="File-like URL; the app checks the response when you click Download.">File link · unchecked</span> : null}
+                        {semi ? <span className="dl-tag semi">Host page</span> : null}
                         {tg ? <span className="dl-tag telegram">Telegram</span> : null}
-                        {ads ? <span className="dl-tag ads">Ads</span> : null}
+                        {ads ? <span className="dl-tag ads">Unverified link</span> : null}
                         {warn ? (
                           <span className="dl-tag warn" title="name/url looks like a different show, season, or episode">
                             Possible wrong file
@@ -553,7 +591,7 @@ function Links({ results, expect }) {
                       <span className="dl-hosters">
                         {g.hosters.map((h) => (
                           <button key={h.url} type="button" onClick={() => downloadFile(h.url, g.name)}
-                            disabled={downloadStatus[h.url]?.preparing} title={`Download from ${h.label}`} className="dl-hoster">
+                            disabled={downloadStatus[h.url]?.preparing || downloadBlocked(access, h.url)} title={sourceStatus(access, h.url).message || `Download from ${h.label}`} className="dl-hoster">
                             {h.label}
                           </button>
                         ))}
@@ -561,9 +599,9 @@ function Links({ results, expect }) {
                     ) : null}
                   </div>
                 ) : null}
-                {g.hosters.map((hoster) => downloadStatus[hoster.url] && (
+                {g.hosters.map((hoster) => (downloadStatus[hoster.url]?.message || sourceStatus(access, hoster.url).message || sourceStatus(access, hoster.url).playbackFailed) && (
                   <p className="status dl-download-status" role="status" key={hoster.url}>
-                    {hasHosters && `${hoster.label} · `}{downloadStatus[hoster.url].message}
+                    {hasHosters && `${hoster.label} · `}{downloadStatus[hoster.url]?.message || sourceStatus(access, hoster.url).message || sourceStatus(access, hoster.url).playbackFailed}
                   </p>
                 ))}
               </div>
@@ -593,10 +631,13 @@ function Links({ results, expect }) {
           ))}
         </div>
       ) : null}
+      {!!unavailable.length && <p className="status"><button type="button" className="dl-btn" onClick={() => setShowUnavailable((value) => !value)}>{showUnavailable ? "Hide" : "Show"} {unavailable.length} unavailable result{unavailable.length === 1 ? "" : "s"}</button> These links failed an actual file request.</p>}
       {!filtered.length ? (
         <p className="status">no downloads match those tags.</p>
+      ) : !visible.length ? (
+        <p className="status">No accessible download has been confirmed. Sources that refused access will not be retried.</p>
       ) : (
-        renderList(list)
+        renderList(visible)
       )}
     </div>
   );
@@ -606,7 +647,10 @@ export function ResultFold({ results, status, expect }) {
   const n = results?.length || 0;
   if (!n && status?.phase === "done") return <p className="status">{status.msg || "no links found."}</p>;
   if (!n) return null;
-  return <Links results={results} expect={expect} />;
+  return <>
+    {status?.msg && <p className="status">{status.msg}</p>}
+    <Links results={results} expect={expect} />
+  </>;
 }
 
 function fillDurationMs() {
@@ -655,6 +699,7 @@ export function DlControl({ label, status, onClick, locked }) {
       className={`dl-btn${running ? " dl-btn-run" : ""}`}
       disabled={running || locked || capped}
       onClick={onClick}
+      title={status?.phase === "done" ? "Search again for fresh links" : undefined}
     >
       {running ? <span className="dl-btn-fill" style={{ width: `${pct}%` }} /> : null}
       <span className="dl-btn-label">{status ? statusLabel(status) : label}</span>
@@ -664,13 +709,16 @@ export function DlControl({ label, status, onClick, locked }) {
 
 export function SiteShell({ children }) {
   const playback = useState(null);
+  const sourceAccess = useState(() => new Map());
   return (
     <Playback.Provider value={playback}>
+      <SourceAccess.Provider value={sourceAccess}>
       <div id="wrap">
         <SiteHeader />
         {TURNSTILE_SITEKEY && <TurnstileHost />}
         {children}
       </div>
+      </SourceAccess.Provider>
     </Playback.Provider>
   );
 }
@@ -714,7 +762,8 @@ export async function runDownloadStream(body, { setStatus, setResults, signal })
           setStatus({ phase: "run", site: ev.site, done: ev.done, total: ev.total, found: acc.length });
         } else if (ev.t === "done") {
           sawDone = true;
-          setStatus({ phase: "done", found: acc.length, total: ev.total });
+          setStatus({ phase: "done", found: acc.length, total: ev.total,
+            ...(ev.incomplete ? { msg: `${ev.incomplete} source check${ev.incomplete === 1 ? "" : "s"} did not finish. Refresh to try again.` } : {}) });
         } else if (ev.t === "busy") {
           sawDone = true;
           setStatus({ phase: "done", msg: "busy - try again" });
@@ -724,7 +773,7 @@ export async function runDownloadStream(body, { setStatus, setResults, signal })
         }
       },
     });
-    if (!signal?.aborted && !sawDone) setStatus({ phase: "done", found: acc.length });
+    if (!signal?.aborted && !sawDone) setStatus({ phase: "done", found: acc.length, msg: "The source search ended early. Refresh to try again." });
   } catch (e) {
     if (e?.name === "AbortError" || signal?.aborted) return;
     setStatus({ phase: "done", msg: String(e.message || e), found: acc.length });

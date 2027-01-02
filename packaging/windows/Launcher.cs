@@ -14,8 +14,8 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Download Everything From Everywhere")]
 [assembly: AssemblyProduct("Download Everything From Everywhere")]
-[assembly: AssemblyVersion("1.12.0.0")]
-[assembly: AssemblyFileVersion("1.12.0.0")]
+[assembly: AssemblyVersion("1.13.4.0")]
+[assembly: AssemblyFileVersion("1.13.4.0")]
 
 internal static class Launcher
 {

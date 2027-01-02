@@ -5,7 +5,7 @@ import { normalizeTmdbToken, readTmdbToken, removeTmdbToken, resetPreferences, s
 import { requestTmdb } from "./tmdb-request.mjs";
 import { browseOptions, browsePageLimit, tmdbBrowseParams } from "./browse.mjs";
 import { findStreams } from "./streams.mjs";
-import { prepareDownload, sendDownload } from "./downloads.mjs";
+import { downloadFailure, prepareDownload, sendDownload } from "./downloads.mjs";
 
 const loopback = "127.0.0.1";
 const [port, frontendPort, scrapePort] = process.argv.slice(2, 5).map(Number);
@@ -271,8 +271,8 @@ async function download(req, res, url) {
   try {
     const { source, name } = JSON.parse(body);
     result = await prepareDownload(source, typeof name === "string" ? name : "", res);
-  } catch {
-    result = { error: "The app could not download this file. The link may have expired or the source may be unavailable." };
+  } catch (error) {
+    result = downloadFailure(error);
   }
   if (!res.destroyed) response(res, result.error ? 422 : 200, JSON.stringify(result), "application/json; charset=utf-8");
 }

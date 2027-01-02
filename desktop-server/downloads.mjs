@@ -27,29 +27,99 @@ for (const [network, bits] of [["2001::", 23], ["2001:db8::", 32], ["2002::", 16
 const globalV6 = new BlockList();
 globalV6.addSubnet("2000::", 3, "ipv6");
 
+class DownloadError extends Error {
+  constructor(code, message, sourceStatus, retryAfter) {
+    super(message);
+    this.code = code;
+    this.sourceStatus = sourceStatus;
+    this.retryAfter = retryAfter;
+  }
+}
+
+export function downloadFailure(error) {
+  if (error instanceof DownloadError) {
+    return { error: error.message, code: error.code, ...(error.sourceStatus ? { sourceStatus: error.sourceStatus } : {}),
+      ...(Number.isFinite(error.retryAfter) ? { retryAfter: error.retryAfter } : {}) };
+  }
+  const code = error?.code;
+  if (error?.name === "AbortError" || ["ABORT_ERR", "ETIMEDOUT", "ESOCKETTIMEDOUT"].includes(code)) {
+    return { code: "SOURCE_TIMEOUT", error: "The source did not respond in time. Refresh the source search or try again later." };
+  }
+  if (["ENOTFOUND", "EAI_AGAIN", "ENODATA"].includes(code)) {
+    return { code: "SOURCE_DNS", error: "The source's hostname could not be resolved." };
+  }
+  if (typeof code === "string" && /CERT|TLS|SSL|SELF_SIGNED/i.test(code)) {
+    return { code: "SOURCE_TLS", error: "A secure connection to this source could not be established." };
+  }
+  if (["ECONNREFUSED", "ECONNRESET", "EHOSTUNREACH", "ENETUNREACH", "EPIPE"].includes(code)) {
+    return { code: "SOURCE_CONNECTION", error: "The connection to this source failed or was interrupted." };
+  }
+  return { code: "DOWNLOAD_INTERNAL", error: "The app could not prepare this download. Refresh the source search and retry." };
+}
+
+const rateLimits = new Map();
+
+export function retryDelay(value, now = Date.now()) {
+  if (typeof value !== "string") return 60;
+  const seconds = /^\d+$/.test(value.trim()) ? Number(value) : (Date.parse(value) - now) / 1000;
+  return Number.isFinite(seconds) ? Math.max(1, Math.ceil(seconds)) : 60;
+}
+
+function rateLimitError(seconds) {
+  return new DownloadError("SOURCE_RATE_LIMIT", `The source is limiting requests (HTTP 429). Try again in ${seconds} seconds.`, 429, seconds);
+}
+
+function checkRateLimit(url) {
+  const until = rateLimits.get(url.origin);
+  if (until > Date.now()) throw rateLimitError(Math.ceil((until - Date.now()) / 1000));
+  rateLimits.delete(url.origin);
+}
+
+function rememberRateLimit(original, final, headers) {
+  const now = Date.now(), seconds = retryDelay(headers?.["retry-after"], now);
+  for (const [origin, until] of rateLimits) if (until <= now) rateLimits.delete(origin);
+  for (const url of [original, final]) {
+    rateLimits.set(url.origin, Math.max(rateLimits.get(url.origin) || 0, now + seconds * 1000));
+  }
+  return rateLimitError(seconds);
+}
+
+function sourceStatusError(status) {
+  const suffix = ` (HTTP ${status})`;
+  if (status === 404 || status === 410) return new DownloadError("SOURCE_MISSING", "The source says the file no longer exists" + suffix + ". Refresh the results.", status);
+  if (status === 401 || status === 403 || status === 451) return new DownloadError("SOURCE_DENIED", "The source refused access" + suffix + ".", status);
+  if (status === 429) return new DownloadError("SOURCE_RATE_LIMIT", "The source is limiting requests" + suffix + ". Try again later.", status);
+  if (status >= 500) return new DownloadError("SOURCE_SERVER", "The source server returned an error" + suffix + ".", status);
+  if (status === 206) return new DownloadError("SOURCE_PARTIAL", "The source returned only part of the file" + suffix + ".", status);
+  return new DownloadError("SOURCE_HTTP", "The source did not return a complete file" + suffix + ".", status);
+}
+
 function publicLookup(hostname, options, callback) {
   lookup(hostname, { all: true }, (error, addresses) => {
     if (error) return callback(error);
     const safe = addresses.filter(({ address, family }) => family === 4
       ? !blocked.check(address, "ipv4")
       : globalV6.check(address, "ipv6") && !blocked.check(address, "ipv6"));
-    if (!safe.length) return callback(new Error("No public address for this source."));
+    if (!safe.length) return callback(new DownloadError("SOURCE_PRIVATE", "The source does not resolve to a supported public address."));
     if (options.all) return callback(null, safe);
     return callback(null, safe[0].address, safe[0].family);
   });
 }
 
 function publicUrl(value, base) {
-  if (typeof value !== "string" || value.length > 10000) throw new Error("Invalid source URL.");
-  const url = new URL(value, base);
+  if (typeof value !== "string" || value.length > 10000) throw new DownloadError("SOURCE_URL", "Invalid source URL.");
+  let url;
+  try { url = new URL(value, base); }
+  catch { throw new DownloadError("SOURCE_URL", "Invalid source URL."); }
   const host = url.hostname.replace(/\.$/, "");
   if (url.protocol !== "https:" || url.username || url.password || url.port || !host.includes(".") ||
-      isIP(host) || /\.(localhost|local|internal)$/i.test(host)) throw new Error("Expected a public HTTPS file URL.");
+      isIP(host) || /\.(localhost|local|internal)$/i.test(host)) throw new DownloadError("SOURCE_URL", "This source is not a supported public HTTPS file URL.");
   return url;
 }
 
 async function openFile(url, signal) {
   for (let redirects = 0; ; redirects++) {
+    checkRateLimit(url);
     const upstream = await new Promise((resolve, reject) => {
       const request = get(url, {
         signal, lookup: publicLookup, agent: false,
@@ -60,12 +130,12 @@ async function openFile(url, signal) {
         resolve(incoming);
       });
       request.once("error", reject);
-      request.setTimeout(60_000, () => request.destroy(new Error("The source stopped responding.")));
+      request.setTimeout(60_000, () => request.destroy(new DownloadError("SOURCE_TIMEOUT", "The source stopped responding.")));
     });
     if (![301, 302, 303, 307, 308].includes(upstream.statusCode)) return { upstream, url };
     const location = upstream.headers.location;
     upstream.destroy();
-    if (!location || redirects >= 4) throw new Error("Too many download redirects.");
+    if (!location || redirects >= 4) throw new DownloadError("SOURCE_REDIRECT", "The source returned an invalid or excessive redirect chain.");
     url = publicUrl(location, url);
   }
 }
@@ -103,9 +173,10 @@ function fileName(headers, url, original, label) {
 const pending = new Map();
 let preparing = 0;
 
-export async function prepareDownload(source, label, client) {
+export async function prepareDownload(source, label, client, open = openFile) {
   const original = publicUrl(source);
-  if (preparing + pending.size >= 8) return { error: "Too many files are opening. Try again in a moment." };
+  checkRateLimit(original);
+  if (preparing + pending.size >= 8) return { code: "DOWNLOAD_BUSY", error: "Too many files are opening. Try again in a moment." };
   preparing++;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 18_000);
@@ -113,14 +184,15 @@ export async function prepareDownload(source, label, client) {
   let upstream;
   let handedOff = false;
   try {
-    const result = await openFile(original, controller.signal);
+    const result = await open(original, controller.signal);
     upstream = result.upstream;
-    if (upstream.statusCode !== 200) throw new Error("The source refused this download.");
+    if (upstream.statusCode === 429) throw rememberRateLimit(original, result.url, upstream.headers);
+    if (upstream.statusCode !== 200) throw sourceStatusError(upstream.statusCode);
     const { headers } = upstream;
     const name = fileName(headers, result.url, original, label);
-    if (!name || headers["content-length"] === "0" || ![undefined, "identity"].includes(headers["content-encoding"])) {
-      return { error: "This source did not return a downloadable media file." };
-    }
+    if (!name) return { code: "SOURCE_NOT_FILE", error: "The source returned a page or an unsupported file instead of downloadable media." };
+    if (headers["content-length"] === "0") return { code: "SOURCE_EMPTY", error: "The source returned an empty file." };
+    if (![undefined, "identity"].includes(headers["content-encoding"])) return { code: "SOURCE_ENCODING", error: "The source returned an unsupported content encoding." };
     const id = randomUUID();
     const expiry = setTimeout(() => { pending.delete(id); upstream.destroy(); }, 30_000).unref();
     pending.set(id, { upstream, name, expiry });
