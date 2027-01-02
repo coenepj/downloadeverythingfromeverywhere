@@ -24,6 +24,10 @@ export function playbackBlocked(states, url) {
   return downloadBlocked(states, url) || !!sourceStatus(states, url).playbackFailed || rateLimited(states, url);
 }
 
+export function retryPlayback(states) {
+  return new Map([...states].map(([url, status]) => [url, { ...status, playbackFailed: null }]));
+}
+
 export function rateLimited(states, url, now = Date.now()) {
   try {
     const origin = new URL(url).origin;

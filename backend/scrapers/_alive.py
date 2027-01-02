@@ -15,6 +15,7 @@ FLAKY = re.compile(
     r"downloadwella\.|xubster\.",
     re.I,
 )
+FILE_PATH = re.compile(r"\.(?:mp4|m4v|webm|mkv|ogv|mov|avi|zip|rar|7z)$", re.I)
 DEAD_TXT = re.compile(
     r"file not found|no such file|content not found|has been removed|"
     r"invalid or deleted file|this file (?:is|has been) (?:deleted|expired)|"
@@ -109,7 +110,18 @@ def _dead(url: str) -> bool:
 
 
 def drop_dead(items: list) -> list:
-    idxs = [i for i, it in enumerate(items or []) if FLAKY.search(_url(it) or "")]
+    idxs = []
+    for i, item in enumerate(items or []):
+        url = _url(item)
+        if not FLAKY.search(url or ""):
+            continue
+        try:
+            path = urlparse(url).path
+        except ValueError:
+            continue
+        # Opening a file during discovery can use its one-time link or trigger a rate limit.
+        if not FILE_PATH.search(path):
+            idxs.append(i)
     if not idxs:
         return items or []
     dead = set()

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { downloadBlocked, nextPlayable, playbackBlocked, rateLimited, sourceStatus, updateSourceStatus } from "../frontend/lib/source-access.js";
+import { downloadBlocked, nextPlayable, playbackBlocked, rateLimited, retryPlayback, sourceStatus, updateSourceStatus } from "../frontend/lib/source-access.js";
 
 const a = "https://example.test/fixture.mp4?token=one";
 const b = "https://example.test/fixture.mp4?token=two";
@@ -43,4 +43,13 @@ test("a temporary origin cooldown expires and does not permanently block files",
   assert.equal(rateLimited(access, b, 99_000), true);
   assert.equal(rateLimited(access, b, 100_000), false);
   assert.equal(downloadBlocked(access, b), false);
+});
+
+test("an explicit playback retry clears transient player failures and keeps confirmed denials", () => {
+  let access = updateSourceStatus(new Map(), a, { playbackFailed: "Connection interrupted" });
+  access = updateSourceStatus(access, b, { code: "SOURCE_DENIED" });
+  assert.equal(playbackBlocked(access, a), true);
+  access = retryPlayback(access);
+  assert.equal(playbackBlocked(access, a), false);
+  assert.equal(playbackBlocked(access, b), true);
 });
