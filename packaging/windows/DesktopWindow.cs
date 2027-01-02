@@ -1,6 +1,8 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.IO;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -74,6 +76,7 @@ internal sealed class DesktopWindow : Form
             web.NavigationStarting += Navigate;
             web.NavigationCompleted += PageLoaded;
             web.NewWindowRequested += NewWindow;
+            web.DownloadStarting += MonitorDownload;
             web.ProcessFailed += WebProcessFailed;
             web.Navigate(appOrigin.AbsoluteUri);
             monitor.Start();
@@ -122,6 +125,61 @@ internal sealed class DesktopWindow : Form
             using (Process.Start(new ProcessStartInfo(destination.AbsoluteUri) { UseShellExecute = true })) { }
         }
         catch (System.ComponentModel.Win32Exception error) { log("Could not open link: " + error.Message); }
+    }
+
+    private void MonitorDownload(object sender, CoreWebView2DownloadStartingEventArgs args)
+    {
+        var download = args.DownloadOperation;
+        Uri destination;
+        if (!Uri.TryCreate(download.Uri, UriKind.Absolute, out destination) || !IsLocal(destination)) return;
+        var route = Regex.Match(destination.AbsolutePath, @"^/desktop/download/([0-9a-f-]{36})$");
+        if (!route.Success) return;
+        var id = route.Groups[1].Value;
+        download.StateChanged += (s, e) => ReportDownload(download, id);
+        ReportDownload(download, id);
+
+        var deferral = args.GetDeferral();
+        try
+        {
+            BeginInvoke((Action)(() =>
+            {
+                try
+                {
+                    using (var dialog = new SaveFileDialog())
+                    {
+                        dialog.Title = "Save download";
+                        dialog.FileName = Path.GetFileName(args.ResultFilePath);
+                        dialog.InitialDirectory = Path.GetDirectoryName(args.ResultFilePath);
+                        dialog.OverwritePrompt = true;
+                        if (dialog.ShowDialog(this) == DialogResult.OK)
+                            args.ResultFilePath = dialog.FileName;
+                        else
+                            args.Cancel = true;
+                    }
+                }
+                finally { deferral.Complete(); }
+            }));
+        }
+        catch (InvalidOperationException)
+        {
+            args.Cancel = true;
+            deferral.Complete();
+        }
+    }
+
+    private async void ReportDownload(CoreWebView2DownloadOperation download, string id)
+    {
+        if (download.State == CoreWebView2DownloadState.InProgress || IsDisposed) return;
+        Uri page;
+        if (!Uri.TryCreate(view.CoreWebView2.Source, UriKind.Absolute, out page) || !IsLocal(page)) return;
+        string state = download.State == CoreWebView2DownloadState.Completed ? "completed" : "interrupted";
+        // Both strings come from the validated local route and WebView2's enum.
+        string reason = state == "completed" ? "" : download.InterruptReason.ToString();
+        string script = "window.dispatchEvent(new CustomEvent('defe-download-result',{detail:{id:'" +
+            id + "',state:'" + state + "',reason:'" + reason + "'}}));";
+        try { await view.CoreWebView2.ExecuteScriptAsync(script); }
+        catch (ObjectDisposedException) { }
+        catch (InvalidOperationException) { }
     }
 
     private void PageLoaded(object sender, CoreWebView2NavigationCompletedEventArgs args)

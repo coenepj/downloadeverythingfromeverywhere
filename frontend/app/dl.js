@@ -407,6 +407,27 @@ function Links({ results, expect }) {
   const [selected, setSelected] = useState([]);
   const [downloadStatus, setDownloadStatus] = useState({});
   const [showUnavailable, setShowUnavailable] = useState(false);
+  const activeDownloads = useRef(new Map());
+
+  useEffect(() => {
+    const downloads = activeDownloads.current;
+    function onResult(event) {
+      const { id, state, reason } = event.detail || {};
+      const source = downloads.get(id);
+      if (!source) return;
+      downloads.delete(id);
+      const message = state === "completed" ? "Download saved."
+        : reason === "FileAccessDenied" ? "Windows couldn't write to the selected folder. Try saving to another folder."
+        : reason === "UserCanceled" ? "Download canceled." : "The download was interrupted. Try the source again.";
+      setDownloadStatus((current) => ({ ...current, [source]: { message } }));
+    }
+    window.addEventListener("defe-download-result", onResult);
+    return () => {
+      window.removeEventListener("defe-download-result", onResult);
+      downloads.clear();
+    };
+  }, []);
+
   if (!groups.length) return null;
 
   const allTags = [];
@@ -480,14 +501,20 @@ function Links({ results, expect }) {
       });
       const result = await response.json().catch(() => ({}));
       if (response.ok && /^[\da-f-]{36}$/.test(result.id || "")) {
+        for (const [id, url] of activeDownloads.current) {
+          if (url === source) activeDownloads.current.delete(id);
+        }
+        activeDownloads.current.set(result.id, source);
+        message = "Download started. Check your browser's downloads for progress.";
+        setDownloadStatus((current) => ({ ...current, [source]: { message } }));
+        setAccess((current) => updateSourceStatus(current, source, { code: "FILE_CONFIRMED", message }));
         const frame = document.createElement("iframe");
         frame.hidden = true;
         frame.title = "File download";
         frame.src = `/desktop/download/${result.id}`;
         document.body.append(frame);
         setTimeout(() => frame.remove(), 60_000);
-        message = "File response confirmed. Download handed to the browser.";
-        setAccess((current) => updateSourceStatus(current, source, { code: "FILE_CONFIRMED", message }));
+        return;
       } else {
         message = result.error || `The local download service returned HTTP ${response.status}.`;
         setAccess((current) => updateSourceStatus(current, source, { code: result.code || "DOWNLOAD_ERROR", message,
